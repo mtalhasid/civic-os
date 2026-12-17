@@ -8,15 +8,17 @@ import {
   X,
   Send,
   Sparkles,
-  MessageCircle,
   Minimize2,
   Maximize2,
   Plus,
   Loader2,
   AlertCircle,
-  RotateCcw,
   ShieldCheck,
   Trash2,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 
 type Message = {
@@ -24,6 +26,39 @@ type Message = {
   role: "user" | "assistant";
   content: string;
 };
+
+type SpeechRecognitionResultLike = {
+  isFinal: boolean;
+  0: {
+    transcript: string;
+  };
+};
+
+type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultLike>;
+};
+
+type SpeechRecognitionLike = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+declare global {
+  interface Window {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  }
+}
 
 const SUGGESTIONS = [
   {
@@ -58,13 +93,32 @@ export default function CivicAssistant() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [hasStarted, setHasStarted] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(
+    null,
+  );
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   const isAuthenticated = Boolean(session?.user);
   const userName = session?.user?.name?.split(" ")[0] || "there";
+
+  const stopSpeaking = useCallback(() => {
+    if (typeof window !== "undefined" && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+
+    setSpeakingMessageId(null);
+  }, []);
+
+  const stopListening = useCallback(() => {
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
+    setIsListening(false);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -74,17 +128,32 @@ export default function CivicAssistant() {
   }, [messages, isOpen]);
 
   useEffect(() => {
-    return () => abortRef.current?.abort();
+    return () => {
+      abortRef.current?.abort();
+      recognitionRef.current?.abort();
+
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    };
   }, []);
 
   const resetChat = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
+
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+
+    window.speechSynthesis?.cancel();
+
     setMessages([]);
     setInput("");
     setError("");
     setIsLoading(false);
     setHasStarted(false);
+    setIsListening(false);
+    setSpeakingMessageId(null);
   }, []);
 
   const sendMessage = useCallback(
@@ -98,11 +167,13 @@ export default function CivicAssistant() {
         return;
       }
 
+      stopSpeaking();
       setError("");
       setHasStarted(true);
       setInput("");
 
       const previousMessages = messages.slice(-10);
+
       const userMessage: Message = {
         id: crypto.randomUUID(),
         role: "user",
@@ -144,6 +215,7 @@ export default function CivicAssistant() {
 
         if (!response.ok) {
           const data = await response.json().catch(() => null);
+
           throw new Error(
             data?.error || "Unable to contact the CivicOS assistant.",
           );
@@ -155,6 +227,7 @@ export default function CivicAssistant() {
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
+
         let buffer = "";
         let assistantText = "";
         let streamFinished = false;
@@ -216,12 +289,12 @@ export default function CivicAssistant() {
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
 
-        const message =
+        const errorMessage =
           err instanceof Error
             ? err.message
             : "Something went wrong. Please try again.";
 
-        setError(message);
+        setError(errorMessage);
 
         setMessages((current) =>
           current.filter(
@@ -235,7 +308,133 @@ export default function CivicAssistant() {
         }
       }
     },
-    [input, isLoading, messages],
+    [input, isLoading, messages, stopSpeaking],
+  );
+
+  // VOICE INPUT
+  const startListening = useCallback(() => {
+    if (isLoading || isListening) return;
+
+    if (typeof window === "undefined") return;
+
+    const SpeechRecognitionAPI =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognitionAPI) {
+      setError(
+        "Voice input is not supported in this browser. Please use Chrome or another supported browser.",
+      );
+      return;
+    }
+
+    stopSpeaking();
+    setError("");
+
+    try {
+      const recognition = new SpeechRecognitionAPI();
+
+      recognition.lang = "en-IN";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognitionRef.current = recognition;
+      setIsListening(true);
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+
+        for (
+          let index = event.resultIndex;
+          index < event.results.length;
+          index++
+        ) {
+          const result = event.results[index];
+
+          if (result.isFinal) {
+            transcript += result[0].transcript;
+          }
+        }
+
+        const spokenText = transcript.trim();
+
+        if (spokenText) {
+          setInput(spokenText);
+          void sendMessage(spokenText);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error !== "aborted" && event.error !== "no-speech") {
+          setError(
+            event.error === "not-allowed"
+              ? "Microphone permission was denied. Please allow microphone access."
+              : "Voice recognition failed. Please try again.",
+          );
+        }
+      };
+
+      recognition.onend = () => {
+        recognitionRef.current = null;
+        setIsListening(false);
+      };
+
+      recognition.start();
+    } catch {
+      recognitionRef.current = null;
+      setIsListening(false);
+      setError("Could not start the microphone. Please try again.");
+    }
+  }, [isLoading, isListening, sendMessage, stopSpeaking]);
+
+  // VOICE OUTPUT
+  const speakMessage = useCallback(
+    (message: Message) => {
+      if (!message.content.trim()) return;
+
+      if (!("speechSynthesis" in window)) {
+        setError("Voice output is not supported in this browser.");
+        return;
+      }
+
+      if (speakingMessageId === message.id) {
+        stopSpeaking();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(message.content);
+
+      utterance.lang = "en-IN";
+      utterance.rate = 0.95;
+      utterance.pitch = 1;
+
+      const voices = window.speechSynthesis.getVoices();
+
+      const preferredVoice = voices.find(
+        (voice) => voice.lang.toLowerCase() === "en-in",
+      );
+
+      if (preferredVoice) {
+        utterance.voice = preferredVoice;
+      }
+
+      utterance.onstart = () => {
+        setSpeakingMessageId(message.id);
+      };
+
+      utterance.onend = () => {
+        setSpeakingMessageId(null);
+      };
+
+      utterance.onerror = () => {
+        setSpeakingMessageId(null);
+        setError("Could not play the voice response. Please try again.");
+      };
+
+      window.speechSynthesis.speak(utterance);
+    },
+    [speakingMessageId, stopSpeaking],
   );
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -341,7 +540,11 @@ export default function CivicAssistant() {
 
                 <button
                   type="button"
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => {
+                    stopListening();
+                    stopSpeaking();
+                    setIsOpen(false);
+                  }}
                   aria-label="Close chat"
                   className="rounded-lg p-2 text-white/85 transition hover:bg-white/15 hover:text-white"
                 >
@@ -450,9 +653,45 @@ export default function CivicAssistant() {
                       }`}
                     >
                       {message.content ? (
-                        <div className="whitespace-pre-wrap break-words">
-                          {message.content}
-                        </div>
+                        <>
+                          <div className="whitespace-pre-wrap break-words">
+                            {message.content}
+                          </div>
+
+                          {message.role === "assistant" && (
+                            <button
+                              type="button"
+                              onClick={() => speakMessage(message)}
+                              disabled={
+                                isLoading &&
+                                message.id === messages[messages.length - 1]?.id
+                              }
+                              aria-label={
+                                speakingMessageId === message.id
+                                  ? "Stop speaking"
+                                  : "Read response aloud"
+                              }
+                              title={
+                                speakingMessageId === message.id
+                                  ? "Stop speaking"
+                                  : "Read aloud"
+                              }
+                              className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-muted)] transition hover:border-green-400 hover:text-green-600 disabled:opacity-40"
+                            >
+                              {speakingMessageId === message.id ? (
+                                <>
+                                  <VolumeX size={14} />
+                                  Stop
+                                </>
+                              ) : (
+                                <>
+                                  <Volume2 size={14} />
+                                  Listen
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </>
                       ) : (
                         <span className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                           <Loader2 size={14} className="animate-spin" />
@@ -514,7 +753,9 @@ export default function CivicAssistant() {
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask anything about CivicOS..."
+                placeholder={
+                  isListening ? "Listening to your voice..." : "Ask anything about CivicOS..."
+                }
                 rows={1}
                 maxLength={2000}
                 aria-label="Message CivicOS Assistant"
@@ -522,6 +763,23 @@ export default function CivicAssistant() {
                 className="max-h-28 min-h-[38px] flex-1 resize-none bg-transparent px-2 py-2 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] disabled:opacity-50"
               />
 
+              {/* Microphone */}
+              <button
+                type="button"
+                onClick={isListening ? stopListening : startListening}
+                disabled={isLoading}
+                aria-label={isListening ? "Stop listening" : "Speak to CivicOS"}
+                title={isListening ? "Stop listening" : "Speak to CivicOS"}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                  isListening
+                    ? "animate-pulse bg-red-500 text-white hover:bg-red-600"
+                    : "bg-[var(--surface-tint)] text-[var(--text-green)] hover:bg-green-100 dark:hover:bg-green-950"
+                }`}
+              >
+                {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+              </button>
+
+              {/* Send */}
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading}
