@@ -1,6 +1,17 @@
 
 "use client";
 
+const NearbyCommunityExplorer = dynamic(
+  () => import("./NearbyCommunityExplorer"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[300px] items-center justify-center rounded-2xl border border-gray-100 bg-white text-sm text-gray-500">
+        Loading Nearby Community Explorer...
+      </div>
+    ),
+  }
+);
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -200,6 +211,7 @@ export default function CivicIntelligenceClient() {
 
   return (
     <div className="space-y-6">
+      <NearbyCommunityExplorer />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Geotagged Reports"
