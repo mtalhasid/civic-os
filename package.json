@@ -10,7 +10,9 @@
     "seed": "tsx prisma/seed.ts",
     "seed:demo": "tsx prisma/seed-demo-only.ts",
     "seed:add-demo": "tsx prisma/add-demo-report.ts",
-    "check:reports": "tsx prisma/check-reports.ts"
+    "check:reports": "tsx prisma/check-reports.ts",
+    "try:routing": "node --conditions=react-server --import tsx scripts/demo/try-routing.ts",
+    "try:escalation": "node --conditions=react-server --import tsx scripts/demo/try-escalation.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -32,7 +34,7 @@
     "framer-motion": "^12.38.0",
     "groq-sdk": "^1.6.0",
     "leaflet": "^1.9.4",
-    "leaflet.heat": "^0.2.0",
+    "leaflet.heat": "^1.0.1",
     "lucide-react": "^0.574.0",
     "next": "16.1.6",
     "next-auth": "^4.24.13",

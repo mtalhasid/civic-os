@@ -8,6 +8,7 @@ type StatusUpdateInput = {
   note?: string;
   fixPhotoUrl?: string;
   rejectionReason?: string;
+  workPhotoUrls?: string[];
 };
 
 export function useUpdateStatusMutation() {

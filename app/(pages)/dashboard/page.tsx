@@ -4,17 +4,18 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = { title: "Dashboard" };
-import { requireServerSession } from "@/lib/authServer";
-import { computeWardCounts } from "@/lib/wardCounts";
-import { getMlaStatsFromReports } from "@/lib/mlaStats";
-import { AREA_TO_MLA } from "@/public/data/areaToMla";
-import { REPORT_CATEGORIES } from "@/lib/reportCategories";
+import { requireServerSession } from "@/lib/auth/server";
+import { escalateIfOverdue, UNRESOLVED_STATUSES } from "@/lib/reports/escalation";
+import { computeWardCounts } from "@/lib/stats/wardCounts";
+import { getMlaStatsFromReports } from "@/lib/stats/mlaStats";
+import { AREA_TO_MLA } from "@/lib/data/areaToMla";
+import { REPORT_CATEGORIES } from "@/lib/reports/categories";
 import DashboardMapWrapper from "@/app/(pages)/dashboard/_components/DashboardMapWrapper";
 import DashboardCharts from "@/app/(pages)/dashboard/_components/DashboardCharts";
 import FeedCard from "@/app/(pages)/dashboard/_components/FeedCard";
 import ReportsGlobalMapClient from "@/app/(pages)/reports/_components/ReportsGlobalMapClient";
 import CompareMapWrapper from "@/app/(pages)/dashboard/_components/CompareMapWrapper";
-import { getStatusStyle } from "@/lib/styleHelpers";
+import { getStatusStyle } from "@/lib/ui/styleHelpers";
 import CitizenRewards from "./_components/CitizenRewards";
 import {
   FileText,
@@ -85,17 +86,43 @@ export default async function DashboardPage({
 
   const session = await requireServerSession();
   const user = session?.user as
-    | { id: string; name: string; role: string }
+    | {
+        id: string;
+        name: string;
+        role: string;
+        authorityBody?: string | null;
+        mlaId?: string | null;
+      }
     | undefined;
   const userId = user?.id ?? null;
 
+  const overdueReports = await prisma.report.findMany({
+    where: {
+      escalated: false,
+      dueAt: { lt: new Date() },
+      status: { in: [...UNRESOLVED_STATUSES] },
+    },
+    select: {
+      id: true,
+      status: true,
+      dueAt: true,
+      escalated: true,
+      mlaName: true,
+      constituencyName: true,
+    },
+    take: 100,
+  });
+  await Promise.all(overdueReports.map((r) => escalateIfOverdue(r)));
+
   let authorityReports: any[] = [];
   if (user?.role === "AUTHORITY" && user?.id) {
+    const isMla = user.authorityBody === "MLA";
     authorityReports = await prisma.report.findMany({
-      where:
-        (user as any).authorityBody === "MLA"
-          ? { mlaName: user.name }
-          : { assignedAuthorityId: user.id },
+      where: isMla
+        ? user.mlaId
+          ? { assignedMlaId: user.mlaId }
+          : { id: "__none__" }
+        : { assignedAuthorityId: user.id },
       orderBy: { createdAt: "asc" },
       take: 20,
       include: { images: { where: { isMain: true }, take: 1 } },
@@ -436,7 +463,7 @@ export default async function DashboardPage({
       </section>
 
       <div className="space-y-8">
-        {/* Live heatmap */}
+        {/* Issue map */}
         <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
           <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-4 lg:px-6">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -444,7 +471,7 @@ export default async function DashboardPage({
             </div>
             <div>
               <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                Live Heatmap
+                Issue Map
               </h2>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Geographic distribution of civic reports
@@ -533,159 +560,7 @@ export default async function DashboardPage({
           </section>
         )}
 
-        {/* Public reports */}
-        <section className="space-y-6">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-            <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-                Community activity
-              </p>
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] lg:text-3xl">
-                Public Reports
-              </h2>
-            
-            </div>
 
-            <form
-              action="/dashboard"
-              method="get"
-              className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:items-center"
-            >
-              {params.ward1 && (
-                <input type="hidden" name="ward1" value={params.ward1} />
-              )}
-              {params.ward2 && (
-                <input type="hidden" name="ward2" value={params.ward2} />
-              )}
-              <input type="hidden" name="page" value="1" />
-              <select
-                name="category"
-                defaultValue={feedCategory}
-                className="h-10 min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
-              >
-                <option value="">All Categories</option>
-                {REPORT_CATEGORIES.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-              <select
-                name="status"
-                defaultValue={feedStatus}
-                className="h-10 min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
-              >
-                {STATUS_FILTER_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <select
-                name="sort"
-                defaultValue={feedSort}
-                className="h-10 min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
-              >
-                {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                className="col-span-2 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-primary/90 sm:col-span-1"
-              >
-                <Filter size={15} /> Apply filters
-              </button>
-            </form>
-          </div>
-
-          {/* Public reports map */}
-          <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
-            <div className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-3">
-              <MapPin size={16} className="text-primary" />
-              <span className="text-sm font-semibold text-[var(--text-primary)]">
-                Reports across the city
-              </span>
-              <span className="ml-auto text-xs text-[var(--text-muted)]">
-                {feedMapReportsClean.length} mapped reports
-              </span>
-            </div>
-            <div className="h-[min(50vh,350px)] lg:h-[480px]">
-              <ReportsGlobalMapClient reports={feedMapReportsClean} />
-            </div>
-          </div>
-
-          {/* Public report cards */}
-          {feedReports.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-tint)] text-[var(--text-muted)]">
-                <FileText size={22} />
-              </div>
-              <p className="font-semibold text-[var(--text-primary)]">
-                No reports found
-              </p>
-              <p className="mt-1 text-sm text-[var(--text-muted)]">
-                Try changing your filters to see more community reports.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {feedReports.map((r: any) => {
-                const main = r.images[0];
-                const daysOpen = Math.floor(
-                  (Date.now() - new Date(r.createdAt).getTime()) /
-                    (1000 * 60 * 60 * 24),
-                );
-                return (
-                  <FeedCard
-                    key={r.id}
-                    id={r.id}
-                    title={r.title}
-                    areaName={r.areaName}
-                    category={r.category}
-                    status={r.status}
-                    upvoteCount={r.upvoteCount}
-                    commentCount={r._count.comments}
-                    imgSrc={main ? main.url : null}
-                    isEscalated={
-                      daysOpen >= 30 &&
-                      !["CONFIRMED_FIXED", "REJECTED"].includes(r.status)
-                    }
-                    userUpvoted={upvotedIds.includes(r.id)}
-                  />
-                );
-              })}
-            </div>
-          )}
-
-          {/* Pagination */}
-          {feedTotalPages > 1 && (
-            <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
-              {feedPage > 1 && (
-                <Link
-                  href={`/dashboard?${feedParams({ page: String(feedPage - 1) })}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text-body)] no-underline transition hover:border-primary/40 hover:text-primary"
-                >
-                  <ChevronRight size={16} className="rotate-180" />
-                  Previous
-                </Link>
-              )}
-              <span className="rounded-xl border border-[var(--border)] bg-[var(--surface-tint)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)]">
-                Page {feedPage} of {feedTotalPages}
-              </span>
-              {feedPage < feedTotalPages && (
-                <Link
-                  href={`/dashboard?${feedParams({ page: String(feedPage + 1) })}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white no-underline shadow-sm transition hover:bg-primary/90"
-                >
-                  Next page <ChevronRight size={16} />
-                </Link>
-              )}
-            </div>
-          )}
-        </section>
 
         {/* Ward comparison */}
         <section className="space-y-6">

@@ -1,1260 +1,829 @@
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import {
-  getMlaStatsFromReports,
-  type MlaStatsRow,
-} from "@/lib/mlaStats";
+  getDepartmentStats,
+  getMlaResponsiveness,
+  getOverviewStats,
+  MIN_SAMPLE,
+  type MlaResponsivenessRow,
+} from "@/lib/stats/leaderboard";
 import StatsCharts from "@/app/(pages)/leaderboard/_components/StatsCharts";
+import AuthorityAvatar from "@/components/ui/AuthorityAvatar";
 import { PageShell } from "@/components/global/AppSidebar";
 import {
-  Trophy,
-  Leaf,
-  Activity,
-  AlertTriangle,
-  Clock,
+  BarChart3,
   CheckCircle2,
-  XCircle,
-  TrendingUp,
-  ChevronUp,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Building2,
+  FileText,
+  MessageSquare,
   Search,
-  Shield,
-  ArrowUpRight,
-  Users,
-  MapPin,
-  Medal,
-  BarChart3,
-  CalendarDays,
-  Sparkles,
+  Timer,
+  TrendingUp,
 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Leaderboard & Authorities",
 };
+export const dynamic = "force-dynamic";
 
-const MUNICIPAL_BODIES = [
-  {
-    name: "GHMC",
-    fullName: "Greater Hyderabad Municipal Corporation",
-    description: "Civil infrastructure, roads, sanitation and parks.",
-    category: "Civic infrastructure",
-    icon: Building2,
-    accent: "text-green-500",
-    surface: "bg-green-500/10",
-  },
-  {
-    name: "HMWSSB",
-    fullName: "Hyderabad Metro Water Supply",
-    description: "Water supply and sewerage across Hyderabad.",
-    category: "Water management",
-    icon: Activity,
-    accent: "text-green-500",
-    surface: "bg-green-500/10",
-  },
-  {
-    name: "TSSPDCL",
-    fullName: "Telangana Southern Power Distribution",
-    description: "Electricity distribution, street lighting and outages.",
-    category: "Power distribution",
-    icon: Shield,
-    accent: "text-amber-500",
-    surface: "bg-amber-500/10",
-  },
+type SortKey = "responsiveness" | "fastest" | "followups" | "escalated";
+
+const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: "responsiveness", label: "Responsiveness" },
+  { key: "fastest", label: "Fastest to acknowledge" },
+  { key: "followups", label: "Most follow-ups" },
+  { key: "escalated", label: "Most escalated" },
 ];
 
-type SortKey = "overall" | "rate" | "fixed" | "ignored" | "reopened";
-
-function sortMlas(mlas: MlaStatsRow[], key: SortKey): MlaStatsRow[] {
-  const copy = [...mlas];
-
+function sortMlas(rows: MlaResponsivenessRow[], key: SortKey) {
+  const copy = [...rows];
   switch (key) {
-    case "overall":
-    case "rate":
-      return copy.sort((a, b) => b.resolutionRate - a.resolutionRate);
-    case "fixed":
-      return copy.sort((a, b) => b.confirmedFixed - a.confirmedFixed);
-    case "ignored":
-      return copy.sort((a, b) => b.ignoredCount - a.ignoredCount);
-    case "reopened":
-      return copy.sort((a, b) => b.reopened - a.reopened);
+    case "fastest":
+      return copy.sort(
+        (a, b) =>
+          (a.medianAckHours ?? Number.POSITIVE_INFINITY) -
+          (b.medianAckHours ?? Number.POSITIVE_INFINITY)
+      );
+    case "followups":
+      return copy.sort((a, b) => b.followUps - a.followUps);
+    case "escalated":
+      return copy.sort((a, b) => b.escalated - a.escalated);
     default:
-      return copy;
+      return copy.sort((a, b) => b.ackRate - a.ackRate);
   }
 }
 
-const SORT_TABS: { key: SortKey; label: string }[] = [
-  { key: "overall", label: "Overall score" },
-  { key: "rate", label: "Resolution rate" },
-  { key: "fixed", label: "Most fixed" },
-  { key: "ignored", label: "Most ignored" },
-  { key: "reopened", label: "Most reopened" },
-];
+const MLA_PAGE_SIZE = 10;
 
-function SectionHeading({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow?: string;
-  title: string;
-  description?: string;
-}) {
-  return (
-    <div className="mb-6">
-      {eyebrow && (
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-        {title}
-      </h2>
-      {description && (
-        <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
-      )}
-    </div>
-  );
-}
-
-const LEADERBOARD_PAGE_SIZE = 15;
-const DIRECTORY_PAGE_SIZE = 12;
-
-function buildLeaderboardHref(params: {
-  sort?: string;
-  q?: string;
-  page?: number;
-  dirPage?: number;
-}) {
+function tabHref(tab: string, sort?: string, q?: string, page?: number) {
   const sp = new URLSearchParams();
-  if (params.sort && params.sort !== "overall") sp.set("sort", params.sort);
-  if (params.q && params.q.trim()) sp.set("q", params.q.trim());
-  if (params.page && params.page > 1) sp.set("page", String(params.page));
-  if (params.dirPage && params.dirPage > 1) sp.set("dirPage", String(params.dirPage));
+  if (tab !== "departments") sp.set("tab", tab);
+  if (sort && sort !== "responsiveness") sp.set("sort", sort);
+  if (q) sp.set("q", q);
+  if (page && page > 1) sp.set("page", String(page));
   const qs = sp.toString();
   return qs ? `/leaderboard?${qs}` : "/leaderboard";
+}
+
+function formatHours(hours: number | null): string {
+  if (hours === null) return "-";
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))}m`;
+  if (hours < 48) return `${hours.toFixed(1)}h`;
+  return `${(hours / 24).toFixed(1)}d`;
+}
+
+function MlaAvatar({ row }: { row: MlaResponsivenessRow }) {
+  return (
+    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-sm font-semibold text-primary">
+      {row.photoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={row.photoUrl}
+          alt={row.name}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        row.name.charAt(0)
+      )}
+    </span>
+  );
 }
 
 export default async function LeaderboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string; q?: string; page?: string; dirPage?: string }>;
+  searchParams: Promise<{
+    tab?: string;
+    sort?: string;
+    q?: string;
+    page?: string;
+  }>;
 }) {
-  const { sort = "overall", q, page, dirPage } = await searchParams;
-
+  const sp = await searchParams;
+  const { tab = "departments", sort = "responsiveness" } = sp;
+  const q = (sp.q ?? "").trim();
+  const activeTab = tab === "mlas" ? "mlas" : "departments";
   const sortKey = (
-    ["overall", "rate", "fixed", "ignored", "reopened"].includes(sort)
+    ["responsiveness", "fastest", "followups", "escalated"].includes(sort)
       ? sort
-      : "overall"
+      : "responsiveness"
   ) as SortKey;
 
-  const mlas = await getMlaStatsFromReports();
-  const sorted = sortMlas(mlas, sortKey);
-
-  const totalLeaderboardPages = Math.max(1, Math.ceil(sorted.length / LEADERBOARD_PAGE_SIZE));
-  const currentPage = Math.min(
-    totalLeaderboardPages,
-    Math.max(1, Number.parseInt(page ?? "1", 10) || 1)
-  );
-  const leaderboardStart = (currentPage - 1) * LEADERBOARD_PAGE_SIZE;
-  const paginatedLeaderboard = sorted.slice(
-    leaderboardStart,
-    leaderboardStart + LEADERBOARD_PAGE_SIZE
-  );
-
-  const top5 = [...mlas]
-    .sort((a, b) => b.resolutionRate - a.resolutionRate)
-    .slice(0, 5);
-
-  const bottom5 = [...mlas]
-    .sort((a, b) => a.resolutionRate - b.resolutionRate)
-    .slice(0, 5);
-
-  const query = (q ?? "").trim().toLowerCase();
-
-  const filteredMlas = query
-    ? mlas.filter(
-        (mla) =>
-          mla.mlaName.toLowerCase().includes(query) ||
-          mla.constituency.toLowerCase().includes(query)
-      )
-    : mlas;
-
-  const sortedAuthMlas = [...filteredMlas].sort(
-    (a, b) => b.resolutionRate - a.resolutionRate
-  );
-
-  const totalDirPages = Math.max(1, Math.ceil(sortedAuthMlas.length / DIRECTORY_PAGE_SIZE));
-  const currentDirPage = Math.min(
-    totalDirPages,
-    Math.max(1, Number.parseInt(dirPage ?? "1", 10) || 1)
-  );
-  const dirStart = (currentDirPage - 1) * DIRECTORY_PAGE_SIZE;
-  const paginatedAuthMlas = sortedAuthMlas.slice(dirStart, dirStart + DIRECTORY_PAGE_SIZE);
-
-  const now = new Date();
-  const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-
-  const [
-    totalReports,
-    confirmedThisMonth,
-    confirmedLastMonth,
-    byCategory,
-  ] = await Promise.all([
-    prisma.report.count(),
-    prisma.report.count({
-      where: {
-        status: "CONFIRMED_FIXED",
-        updatedAt: { gte: thisMonthStart },
-      },
-    }),
-    prisma.report.count({
-      where: {
-        status: "CONFIRMED_FIXED",
-        updatedAt: {
-          gte: lastMonthStart,
-          lt: thisMonthStart,
-        },
-      },
-    }),
-    prisma.report.groupBy({
-      by: ["category"],
-      _count: { id: true },
-    }),
+  const [overview, departments, mlaRows, byCategory] = await Promise.all([
+    getOverviewStats(),
+    getDepartmentStats(),
+    getMlaResponsiveness(),
+    prisma.report.groupBy({ by: ["category"], _count: { id: true } }),
   ]);
 
-  const confirmedTotal = await prisma.report.count({
-    where: { status: "CONFIRMED_FIXED" },
-  });
-
-  const resolutionRate =
-    totalReports > 0 ? (confirmedTotal / totalReports) * 100 : 0;
-
-  const confirmedReports = await prisma.report.findMany({
-    where: { status: "CONFIRMED_FIXED" },
-    select: { createdAt: true, updatedAt: true },
-  });
-
-  const avgDays =
-    confirmedReports.length > 0
-      ? confirmedReports.reduce(
-          (sum, report) =>
-            sum +
-            (new Date(report.updatedAt).getTime() -
-              new Date(report.createdAt).getTime()) /
-              (1000 * 60 * 60 * 24),
-          0
-        ) / confirmedReports.length
-      : 0;
-
-  const escalatedCount = await prisma.report.count({
-    where: {
-      status: {
-        in: [
-          "REPORTED",
-          "ASSIGNED",
-          "IN_PROGRESS",
-          "RESOLVED_PENDING_VERIFICATION",
-          "REOPENED",
-        ],
-      },
-      createdAt: {
-        lt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-      },
-    },
-  });
-
-  const civicScore = Math.round(
-    Math.min(
-      100,
-      resolutionRate * 0.5 +
-        (100 - Math.min(escalatedCount * 2, 50)) +
-        (avgDays <= 7 ? 15 : avgDays <= 14 ? 10 : avgDays <= 30 ? 5 : 0)
-    )
-  );
-
   const categoryData = byCategory
-    .map((category) => ({
-      name: category.category.replace(/_/g, " "),
-      count: category._count.id,
+    .map((c) => ({
+      name: c.category.replace(/_/g, " "),
+      count: c._count.id,
     }))
     .sort((a, b) => b.count - a.count);
 
-  const monthLabel = now.toLocaleString("default", {
-    month: "long",
-    year: "numeric",
-  });
+  const sortedMlas = sortMlas(mlaRows, sortKey);
+  const combined = [...sortedMlas.filter((r) => r.ranked), ...sortedMlas.filter((r) => !r.ranked)];
+  const qLower = q.toLowerCase();
+  const filteredMlas = qLower
+    ? combined.filter(
+        (r) =>
+          r.name.toLowerCase().includes(qLower) ||
+          r.constituency.toLowerCase().includes(qLower)
+      )
+    : combined;
+  const mlaTotalPages = Math.max(
+    1,
+    Math.ceil(filteredMlas.length / MLA_PAGE_SIZE)
+  );
+  const mlaPage = Math.min(
+    Math.max(1, parseInt(sp.page ?? "1", 10) || 1),
+    mlaTotalPages
+  );
+  const pagedMlas = filteredMlas.slice(
+    (mlaPage - 1) * MLA_PAGE_SIZE,
+    mlaPage * MLA_PAGE_SIZE
+  );
+  const mlaRankById = new Map(
+    sortedMlas
+      .filter((r) => r.ranked)
+      .map((r, i) => [r.mlaId, i + 1])
+  );
+  const rankedCount = sortedMlas.filter((r) => r.ranked).length;
 
-  const top3 = sorted.slice(0, 3);
+  const topDepartments = [...departments]
+    .filter((d) => d.total > 0)
+    .sort((a, b) => b.resolutionRate - a.resolutionRate)
+    .slice(0, 5);
+  const topMlas = sortedMlas.filter((r) => r.ranked).slice(0, 5);
 
-  const stats = [
+  const summary = [
     {
-      label: "Total reports",
-      value: totalReports.toLocaleString(),
-      icon: AlertTriangle,
+      label: "Reported",
+      value: overview.totalReported,
+      icon: FileText,
       accent: "text-amber-500",
       surface: "bg-amber-500/10",
-      description: "All reported civic issues",
     },
     {
-      label: "Resolution rate",
-      value: `${resolutionRate.toFixed(1)}%`,
+      label: "Resolved",
+      value: overview.totalResolved,
+      icon: CheckCircle2,
+      accent: "text-green-500",
+      surface: "bg-green-500/10",
+    },
+    {
+      label: "Escalated",
+      value: overview.totalEscalated,
       icon: TrendingUp,
-      accent: "text-green-500",
-      surface: "bg-green-500/10",
-      description: `${confirmedTotal.toLocaleString()} confirmed fixed`,
-    },
-    {
-      label: "Average fix time",
-      value: avgDays > 0 ? `${avgDays.toFixed(1)}d` : "-",
-      icon: Clock,
-      accent: "text-green-500",
-      surface: "bg-green-500/10",
-      description: "Time to confirmed resolution",
-    },
-    {
-      label: "Long-running issues",
-      value: escalatedCount.toLocaleString(),
-      icon: XCircle,
       accent: "text-rose-500",
       surface: "bg-rose-500/10",
-      description: "Open for more than 30 days",
+    },
+    {
+      label: "MLA acknowledgments",
+      value: overview.mlaAcknowledgments,
+      icon: MessageSquare,
+      accent: "text-violet-500",
+      surface: "bg-violet-500/10",
     },
   ];
 
   return (
     <PageShell>
       <main className="min-w-0 overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <div className="mx-auto w-full max-w-[1600px] space-y-10">
-          {/* Page header */}
-          <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
-              <div className="mb-3 flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <BarChart3 size={15} />
-                </span>
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                  Civic intelligence
-                </span>
-              </div>
-
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
-                Civic performance
-              </h1>
-
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-                Monitor Hyderabad&apos;s civic health, track resolution
-                performance and discover how local representatives are
-                performing.
-              </p>
-            </div>
-
-            <div className="flex w-fit items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
-              <CalendarDays size={16} className="text-primary" />
-              <span className="text-sm font-medium text-foreground">
-                {monthLabel}
+        <div className="mx-auto w-full max-w-[1400px] space-y-8">
+          <section>
+            <div className="mb-3 flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <BarChart3 size={15} />
+              </span>
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                Civic intelligence
               </span>
             </div>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Leaderboard &amp; authorities
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+              Department delivery performance and MLA responsiveness on
+              escalated civic issues.
+            </p>
           </section>
 
-          {/* Civic score and statistics */}
-          <section className="grid grid-cols-1 gap-4 xl:grid-cols-5">
-            <div className="relative overflow-hidden rounded-2xl border border-green-400/30 bg-gradient-to-br from-green-500 via-green-600 to-green-700 p-6 text-white shadow-lg shadow-green-900/10 sm:p-8 xl:col-span-2">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full border border-white/10" />
-              <div className="pointer-events-none absolute -right-2 -top-2 h-36 w-36 rounded-full border border-white/10" />
-              <Activity
-                size={150}
-                className="pointer-events-none absolute -bottom-8 -right-8 opacity-[0.08]"
-              />
-
-              <div className="relative z-10 flex h-full flex-col justify-between gap-8">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/10">
-                    <Activity size={21} />
+          <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {summary.map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl border border-border bg-card p-4 shadow-sm"
+                >
+                  <div
+                    className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${stat.surface} ${stat.accent}`}
+                  >
+                    <Icon size={17} />
                   </div>
-
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-                    <span className="h-1.5 w-1.5 rounded-full bg-green-200" />
-                    Monthly snapshot
-                  </span>
-                </div>
-
-                <div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-5xl font-semibold tracking-tight sm:text-6xl">
-                      {civicScore}
-                    </span>
-                    <span className="text-lg font-medium text-white/70">
-                      /100
-                    </span>
-                  </div>
-
-                  <h2 className="mt-2 text-lg font-semibold">
-                    Hyderabad Civic Health
-                  </h2>
-
-                  <p className="mt-2 flex items-center gap-2 text-sm text-white/85">
-                    <CheckCircle2 size={15} className="text-green-100" />
-                    {confirmedThisMonth.toLocaleString()} issues confirmed
-                    fixed this month
+                  <p className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                    {stat.value.toLocaleString()}
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                    {stat.label}
                   </p>
                 </div>
-
-                <div className="flex items-center justify-between border-t border-white/20 pt-4">
-                  <span className="text-xs text-white/70">
-                    Previous month
-                  </span>
-                  <span className="text-sm font-semibold text-white">
-                    {confirmedLastMonth.toLocaleString()} fixed
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 xl:col-span-3">
-              {stats.map((stat) => {
-                const Icon = stat.icon;
-
-                return (
-                  <div
-                    key={stat.label}
-                    className="flex min-h-[145px] flex-col justify-between rounded-2xl border border-border bg-card p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5"
-                  >
-                    <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.surface} ${stat.accent}`}
-                    >
-                      <Icon size={19} />
-                    </div>
-
-                    <div>
-                      <p className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                        {stat.value}
-                      </p>
-                      <p className="mt-1 text-sm font-medium text-foreground">
-                        {stat.label}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {stat.description}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+              );
+            })}
           </section>
 
-          {/* Analytics */}
-          <section>
-            <SectionHeading
-              eyebrow="Performance analytics"
-              title="Understand the bigger picture"
-              description="Explore issue distribution and compare representative performance."
-            />
-
-            <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6 xl:col-span-1">
-                <div className="mb-5 flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-foreground">
-                      Issues by category
-                    </h3>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Distribution of reported issues
-                    </p>
-                  </div>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <BarChart3 size={17} />
-                  </div>
-                </div>
-
-                <StatsCharts data={categoryData} />
+          <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6 xl:col-span-1">
+              <div className="mb-5">
+                <h3 className="font-semibold text-foreground">
+                  Issues by category
+                </h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Distribution of reported issues
+                </p>
               </div>
+              <StatsCharts data={categoryData} />
+            </div>
 
-              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
-                <div className="mb-5 flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-foreground">
-                      Top performers
-                    </h3>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Highest resolution rates
-                    </p>
-                  </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-500/10 text-green-500">
-                    <Trophy size={17} />
-                  </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {top5.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-muted-foreground">
-                      No representative data available yet.
-                    </p>
-                  ) : (
-                    top5.map((mla, index) => (
-                      <Link
-                        key={mla.slug}
-                        href={`/authorities/mla/${mla.slug}`}
-                        className="group flex items-center justify-between gap-3 rounded-xl border border-transparent bg-muted/40 p-3 transition-colors hover:border-green-500/20 hover:bg-green-500/5"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-                              index === 0
-                                ? "bg-amber-500/15 text-amber-600"
-                                : "bg-muted text-muted-foreground"
-                            }`}
-                          >
-                            {index + 1}
-                          </span>
-
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-xs font-semibold text-primary">
-                            {mla.photoUrl ? (
-                              <img
-                                src={mla.photoUrl}
-                                alt={mla.mlaName}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              mla.mlaName.charAt(0)
-                            )}
-                          </div>
-
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
-                              {mla.mlaName}
-                            </p>
-                            <p className="truncate text-xs text-muted-foreground">
-                              {mla.constituency}
-                            </p>
-                          </div>
-                        </div>
-
-                        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-green-500">
-                          <ChevronUp size={14} />
-                          {mla.resolutionRate.toFixed(0)}%
-                        </span>
-                      </Link>
-                    ))
-                  )}
-                </div>
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6 xl:col-span-2">
+              <div className="mb-5">
+                <h3 className="font-semibold text-foreground">Top rankings</h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Best performing bodies and MLAs this period
+                </p>
               </div>
-
-              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
-                <div className="mb-5 flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-foreground">
-                      Needs attention
-                    </h3>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Lowest resolution rates
-                    </p>
-                  </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/10 text-rose-500">
-                    <AlertTriangle size={17} />
-                  </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {bottom5.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-muted-foreground">
-                      No representative data available yet.
-                    </p>
-                  ) : (
-                    bottom5.map((mla, index) => (
-                      <Link
-                        key={mla.slug}
-                        href={`/authorities/mla/${mla.slug}`}
-                        className="group flex items-center justify-between gap-3 rounded-xl border border-transparent bg-muted/40 p-3 transition-colors hover:border-rose-500/20 hover:bg-rose-500/5"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-500/10 text-xs font-bold text-rose-500">
-                            {index + 1}
-                          </span>
-
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-xs font-semibold text-primary">
-                            {mla.photoUrl ? (
-                              <img
-                                src={mla.photoUrl}
-                                alt={mla.mlaName}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              mla.mlaName.charAt(0)
-                            )}
-                          </div>
-
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
-                              {mla.mlaName}
-                            </p>
-                            <p className="truncate text-xs text-muted-foreground">
-                              {mla.constituency}
-                            </p>
-                          </div>
-                        </div>
-
-                        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-rose-500">
-                          <ChevronDown size={14} />
-                          {mla.resolutionRate.toFixed(0)}%
-                        </span>
-                      </Link>
-                    ))
-                  )}
-                </div>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <RankingList
+                  title="Top 5 corporations"
+                  empty="No department data yet."
+                  rows={topDepartments.map((d) => ({
+                    key: d.body,
+                    rank: topDepartments.indexOf(d) + 1,
+                    name: d.name,
+                    sub: d.type,
+                    photoUrl: d.photoUrl,
+                    metric: `${d.resolutionRate.toFixed(0)}% resolved`,
+                  }))}
+                />
+                <RankingList
+                  title="Top 5 MLAs"
+                  empty="Not enough escalations to rank yet."
+                  rows={topMlas.map((r) => ({
+                    key: r.mlaId,
+                    rank: mlaRankById.get(r.mlaId) ?? 0,
+                    name: r.name,
+                    sub: r.constituency,
+                    photoUrl: r.photoUrl,
+                    metric: `${r.ackRate.toFixed(0)}% ack rate`,
+                  }))}
+                />
               </div>
             </div>
           </section>
 
-          {/* Rankings */}
-          <section>
-            <SectionHeading
-              eyebrow="Representative accountability"
-              title="MLA performance rankings"
-              description="Compare elected representatives using verified civic issue resolution data."
-            />
-
-            <div className="mb-5 flex flex-wrap gap-2">
-              {SORT_TABS.map((tab) => (
-                <Link
-                  key={tab.key}
-                  href={`/leaderboard?sort=${tab.key}`}
-                  className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
-                    sortKey === tab.key
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                      : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                  }`}
-                >
-                  {tab.label}
-                </Link>
-              ))}
-            </div>
-
-            {top3.length > 0 && (
-              <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-                {top3.map((mla, index) => (
+          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {(["departments", "mlas"] as const).map((t) => (
                   <Link
-                    key={mla.slug}
-                    href={`/authorities/mla/${mla.slug}`}
-                    className={`group relative overflow-hidden rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg ${
-                      index === 0
-                        ? "border-green-400/30 bg-gradient-to-br from-green-500 to-green-700 text-white shadow-md shadow-green-900/10"
-                        : "border-border bg-card text-foreground shadow-sm hover:border-primary/30"
+                    key={t}
+                    href={tabHref(t, sortKey, q)}
+                    className={`rounded-xl border px-4 py-2 text-xs font-semibold capitalize transition-all ${
+                      activeTab === t
+                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                        : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
                     }`}
                   >
-                    <Trophy
-                      size={110}
-                      className={`pointer-events-none absolute -bottom-5 -right-5 ${
-                        index === 0 ? "text-white/10" : "text-primary/5"
-                      }`}
-                    />
-
-                    <div className="relative z-10">
-                      <div className="mb-5 flex items-center justify-between">
-                        <span
-                          className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold ${
-                            index === 0
-                              ? "bg-white/15 text-white"
-                              : "bg-primary/10 text-primary"
-                          }`}
-                        >
-                          #{index + 1}
-                        </span>
-                        {index === 0 ? (
-                          <Medal size={21} className="text-amber-300" />
-                        ) : (
-                          <TrendingUp
-                            size={19}
-                            className="text-green-500"
-                          />
-                        )}
-                      </div>
-
-                      <h3 className="truncate text-lg font-semibold">
-                        {mla.mlaName}
-                      </h3>
-
-                      <p
-                        className={`mt-1 flex items-center gap-1.5 text-xs ${
-                          index === 0
-                            ? "text-white/75"
-                            : "text-muted-foreground"
-                        }`}
-                      >
-                        <MapPin size={12} />
-                        {mla.constituency}
-                      </p>
-
-                      <div className="mt-6 flex items-end justify-between">
-                        <div>
-                          <p className="text-3xl font-semibold tracking-tight">
-                            {mla.resolutionRate.toFixed(1)}%
-                          </p>
-                          <p
-                            className={`mt-1 text-[10px] font-semibold uppercase tracking-wider ${
-                              index === 0
-                                ? "text-white/75"
-                                : "text-muted-foreground"
-                            }`}
-                          >
-                            Resolution rate
-                          </p>
-                        </div>
-                        <ArrowUpRight
-                          size={18}
-                          className={
-                            index === 0
-                              ? "text-white/80"
-                              : "text-muted-foreground transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
-                          }
-                        />
-                      </div>
-                    </div>
+                    {t}
                   </Link>
                 ))}
               </div>
+            </div>
+
+            {activeTab === "departments" ? (
+              <DepartmentsGrid departments={departments} />
+            ) : (
+              <MlaSection
+                paged={pagedMlas}
+                total={filteredMlas.length}
+                rankedCount={rankedCount}
+                sortKey={sortKey}
+                q={q}
+                page={mlaPage}
+                totalPages={mlaTotalPages}
+                rankById={mlaRankById}
+              />
             )}
-
-            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-              <div className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <div>
-                  <h3 className="font-semibold text-foreground">
-                    Representative leaderboard
-                  </h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {sorted.length} representatives ranked by performance
-                  </p>
-                </div>
-
-                <span className="w-fit rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-semibold capitalize text-primary">
-                  {sortKey.replace(/_/g, " ")} ranking
-                </span>
-              </div>
-
-              {sorted.length === 0 ? (
-                <div className="px-6 py-16 text-center">
-                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-                    <Trophy size={22} />
-                  </div>
-                  <p className="font-semibold text-foreground">
-                    No ranking data available
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Reports will populate the leaderboard as data becomes
-                    available.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  {/* Mobile leaderboard */}
-                  <div className="divide-y divide-border lg:hidden">
-                    {paginatedLeaderboard.map((mla, index) => {
-                      const rank = leaderboardStart + index + 1;
-                      const isTopThree = rank <= 3;
-
-                      return (
-                        <Link
-                          key={`${mla.mlaName}-${mla.constituency}-mobile`}
-                          href={`/authorities/mla/${mla.slug}`}
-                          className="flex items-start gap-3 px-4 py-4 transition-colors hover:bg-muted/40"
-                        >
-                          <span
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
-                              isTopThree
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-muted text-muted-foreground"
-                            }`}
-                          >
-                            #{rank}
-                          </span>
-
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-foreground">
-                              {mla.mlaName}
-                            </p>
-                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                              {mla.constituency}
-                            </p>
-
-                            <div className="mt-3 flex flex-wrap gap-2">
-                              <span className="inline-flex items-center gap-1 rounded-lg bg-green-500/10 px-2 py-1 text-[10px] font-semibold text-green-600">
-                                <CheckCircle2 size={12} />
-                                {mla.resolutionRate.toFixed(0)}%
-                              </span>
-                              <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-1 text-[10px] font-semibold text-muted-foreground">
-                                <CheckCircle2 size={12} />
-                                {mla.confirmedFixed} fixed
-                              </span>
-                              <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-600">
-                                <Clock size={12} />
-                                {mla.pending} pending
-                              </span>
-                            </div>
-                          </div>
-
-                          <ChevronRight
-                            size={17}
-                            className="mt-1 shrink-0 text-muted-foreground"
-                          />
-                        </Link>
-                      );
-                    })}
-                  </div>
-
-                  {/* Desktop leaderboard */}
-                  <div className="hidden overflow-x-auto lg:block">
-                    <table className="w-full min-w-[850px] text-left">
-                      <thead>
-                        <tr className="border-b border-border bg-muted/40">
-                          {[
-                            "Rank",
-                            "Representative",
-                            "Resolution",
-                            "Fixed",
-                            "Pending",
-                            "Avg. days",
-                            "Reopened",
-                            "Ignored",
-                          ].map((heading) => (
-                            <th
-                              key={heading}
-                              className="whitespace-nowrap px-5 py-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
-                            >
-                              {heading}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {paginatedLeaderboard.map((mla, index) => {
-                          const rank = leaderboardStart + index + 1;
-                          const isTopThree = rank <= 3;
-
-                          return (
-                            <tr
-                              key={`${mla.mlaName}-${mla.constituency}`}
-                              className="border-b border-border/70 transition-colors last:border-0 hover:bg-muted/30"
-                            >
-                              <td className="px-5 py-4">
-                                <span
-                                  className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold ${
-                                    isTopThree
-                                      ? "bg-primary/10 text-primary"
-                                      : "bg-muted text-muted-foreground"
-                                  }`}
-                                >
-                                  {rank}
-                                </span>
-                              </td>
-
-                              <td className="px-5 py-4">
-                                <Link
-                                  href={`/authorities/mla/${mla.slug}`}
-                                  className="group flex items-center gap-3"
-                                >
-                                  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-sm font-semibold text-primary">
-                                    {mla.photoUrl ? (
-                                      <img
-                                        src={mla.photoUrl}
-                                        alt={mla.mlaName}
-                                        className="h-full w-full object-cover"
-                                      />
-                                    ) : (
-                                      mla.mlaName.charAt(0)
-                                    )}
-                                  </div>
-
-                                  <div className="min-w-0">
-                                    <p className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
-                                      {mla.mlaName}
-                                    </p>
-                                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                                      {mla.constituency}
-                                    </p>
-                                  </div>
-                                </Link>
-                              </td>
-
-                              <td className="px-5 py-4">
-                                <div className="flex items-center gap-2">
-                                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
-                                    <div
-                                      className="h-full rounded-full bg-primary transition-all"
-                                      style={{
-                                        width: `${Math.min(
-                                          100,
-                                          Math.max(0, mla.resolutionRate)
-                                        )}%`,
-                                      }}
-                                    />
-                                  </div>
-                                  <span className="text-xs font-semibold tabular-nums text-foreground">
-                                    {mla.resolutionRate.toFixed(1)}%
-                                  </span>
-                                </div>
-                              </td>
-
-                              <td className="px-5 py-4">
-                                <span className="flex items-center gap-1.5 text-xs font-semibold text-green-600">
-                                  <CheckCircle2 size={14} />
-                                  {mla.confirmedFixed}
-                                </span>
-                              </td>
-
-                              <td className="px-5 py-4">
-                                <span className="flex items-center gap-1.5 text-xs font-semibold text-amber-600">
-                                  <Clock size={14} />
-                                  {mla.pending}
-                                </span>
-                              </td>
-
-                              <td className="px-5 py-4 text-xs font-medium text-foreground">
-                                {mla.avgResolutionDays != null
-                                  ? `${mla.avgResolutionDays.toFixed(1)}d`
-                                  : "-"}
-                              </td>
-
-                              <td className="px-5 py-4">
-                                <span className="flex items-center gap-1.5 text-xs font-semibold text-rose-500">
-                                  <AlertTriangle size={14} />
-                                  {mla.reopened}
-                                </span>
-                              </td>
-
-                              <td className="px-5 py-4">
-                                <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                                  <XCircle size={14} />
-                                  {mla.ignoredCount}
-                                </span>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {totalLeaderboardPages > 1 && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4">
-                      <p className="text-xs text-muted-foreground">
-                        Showing {leaderboardStart + 1}–{Math.min(leaderboardStart + LEADERBOARD_PAGE_SIZE, sorted.length)} of {sorted.length} representatives
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href={buildLeaderboardHref({ sort, q, page: Math.max(1, currentPage - 1), dirPage: currentDirPage })}
-                          aria-disabled={currentPage <= 1}
-                          className={`inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium transition-colors ${
-                            currentPage <= 1
-                              ? "pointer-events-none opacity-40"
-                              : "bg-card text-foreground hover:bg-muted"
-                          }`}
-                        >
-                          <ChevronLeft size={14} />
-                          Prev
-                        </Link>
-                        <span className="px-2 text-xs font-medium text-muted-foreground">
-                          Page {currentPage} of {totalLeaderboardPages}
-                        </span>
-                        <Link
-                          href={buildLeaderboardHref({ sort, q, page: Math.min(totalLeaderboardPages, currentPage + 1), dirPage: currentDirPage })}
-                          aria-disabled={currentPage >= totalLeaderboardPages}
-                          className={`inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium transition-colors ${
-                            currentPage >= totalLeaderboardPages
-                              ? "pointer-events-none opacity-40"
-                              : "bg-card text-foreground hover:bg-muted"
-                          }`}
-                        >
-                          Next
-                          <ChevronRight size={14} />
-                        </Link>
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
           </section>
 
-          {/* Authorities */}
-          <section className="border-t border-border pt-10">
-            <SectionHeading
-              eyebrow="Public administration"
-              title="Authorities & representatives"
-              description="Explore the municipal bodies and elected representatives responsible for civic services."
-            />
 
-            {/* Municipal bodies */}
-            <div className="mb-10">
-              <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Building2 size={18} />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-foreground">
-                    Municipal bodies
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Government infrastructure agencies
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                {MUNICIPAL_BODIES.map((body) => {
-                  const Icon = body.icon;
-
-                  return (
-                    <div
-                      key={body.name}
-                      className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-md"
-                    >
-                      <div className="pointer-events-none absolute -right-5 -top-5 opacity-[0.05] transition-transform duration-500 group-hover:scale-110">
-                        <Icon size={110} />
-                      </div>
-
-                      <div className="relative">
-                        <div
-                          className={`mb-5 flex h-11 w-11 items-center justify-center rounded-xl ${body.surface} ${body.accent}`}
-                        >
-                          <Icon size={21} />
-                        </div>
-
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          {body.category}
-                        </span>
-
-                        <h4 className="mt-2 text-lg font-semibold text-foreground">
-                          {body.name}
-                        </h4>
-
-                        <p className="mt-1 text-xs font-medium text-muted-foreground">
-                          {body.fullName}
-                        </p>
-
-                        <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                          {body.description}
-                        </p>
-
-                        <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
-                          <span className="text-xs font-semibold text-primary">
-                            View reports
-                          </span>
-                          <ArrowUpRight
-                            size={16}
-                            className="text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* MLA directory */}
-            <div>
-              <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Users size={18} />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-foreground">
-                      MLA directory
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      {sortedAuthMlas.length} representatives found
-                    </p>
-                  </div>
-                </div>
-
-                <form
-                  action="/leaderboard"
-                  method="get"
-                  className="relative w-full lg:max-w-sm"
-                >
-                  {sort !== "overall" && (
-                    <input type="hidden" name="sort" value={sort} />
-                  )}
-
-                  <Search
-                    size={17}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-                  />
-
-                  <input
-                    type="search"
-                    name="q"
-                    defaultValue={q ?? ""}
-                    placeholder="Search by name or constituency..."
-                    className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-4 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10"
-                  />
-                </form>
-              </div>
-
-              {sortedAuthMlas.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
-                  <Search
-                    size={25}
-                    className="mx-auto mb-3 text-muted-foreground"
-                  />
-                  <p className="font-semibold text-foreground">
-                    {query
-                      ? "No representatives match your search"
-                      : "No representative data available"}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {query
-                      ? "Try a different name or constituency."
-                      : "Representative records will appear here when available."}
-                  </p>
-                </div>
-              ) : (
-                <>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {paginatedAuthMlas.map((mla, index) => {
-                    const globalRank = dirStart + index + 1;
-                    return (
-                    <Link
-                      key={`${mla.mlaName}-${mla.constituency}`}
-                      href={`/authorities/mla/${mla.slug}`}
-                      className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-md"
-                    >
-                      <Sparkles
-                        size={100}
-                        className="pointer-events-none absolute -right-5 -top-5 text-primary/[0.04]"
-                      />
-
-                      <div className="relative">
-                        <div className="mb-5 flex items-start justify-between">
-                          <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted text-xl font-semibold text-primary">
-                            {mla.photoUrl ? (
-                              <img
-                                src={mla.photoUrl}
-                                alt={mla.mlaName}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              mla.mlaName.charAt(0)
-                            )}
-                          </div>
-
-                          {globalRank <= 3 && (
-                            <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-bold text-amber-600">
-                              <Trophy size={12} />
-                              Rank #{globalRank}
-                            </span>
-                          )}
-                        </div>
-
-                        <h4 className="truncate text-base font-semibold text-foreground transition-colors group-hover:text-primary">
-                          {mla.mlaName}
-                        </h4>
-
-                        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <MapPin size={12} />
-                          {mla.constituency}
-                        </p>
-
-                        <div className="mt-6">
-                          <div className="mb-2 flex items-center justify-between">
-                            <span className="text-xs font-medium text-muted-foreground">
-                              Resolution rate
-                            </span>
-                            <span className="text-sm font-semibold text-green-600">
-                              {mla.resolutionRate.toFixed(0)}%
-                            </span>
-                          </div>
-
-                          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                            <div
-                              className="h-full rounded-full bg-primary transition-all duration-500"
-                              style={{
-                                width: `${Math.min(
-                                  100,
-                                  Math.max(0, mla.resolutionRate)
-                                )}%`,
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="mt-5 flex items-center justify-between gap-2 border-t border-border pt-4">
-                          <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                            <CheckCircle2
-                              size={13}
-                              className="text-green-500"
-                            />
-                            {mla.confirmedFixed} fixed
-                          </span>
-
-                          <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                            <Clock size={13} className="text-amber-500" />
-                            {mla.pending} pending
-                          </span>
-
-                          <span className="flex items-center gap-1 text-xs font-semibold text-primary">
-                            View profile
-                            <ChevronRight
-                              size={14}
-                              className="transition-transform group-hover:translate-x-0.5"
-                            />
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                    );
-                  })}
-                </div>
-
-                {totalDirPages > 1 && (
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4">
-                    <p className="text-xs text-muted-foreground">
-                      Showing {dirStart + 1}–{Math.min(dirStart + DIRECTORY_PAGE_SIZE, sortedAuthMlas.length)} of {sortedAuthMlas.length} representatives
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <Link
-                        href={buildLeaderboardHref({ sort, q, page: currentPage, dirPage: Math.max(1, currentDirPage - 1) })}
-                        aria-disabled={currentDirPage <= 1}
-                        className={`inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium transition-colors ${
-                          currentDirPage <= 1
-                            ? "pointer-events-none opacity-40"
-                            : "bg-card text-foreground hover:bg-muted"
-                        }`}
-                      >
-                        <ChevronLeft size={14} />
-                        Prev
-                      </Link>
-                      <span className="px-2 text-xs font-medium text-muted-foreground">
-                        Page {currentDirPage} of {totalDirPages}
-                      </span>
-                      <Link
-                        href={buildLeaderboardHref({ sort, q, page: currentPage, dirPage: Math.min(totalDirPages, currentDirPage + 1) })}
-                        aria-disabled={currentDirPage >= totalDirPages}
-                        className={`inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium transition-colors ${
-                          currentDirPage >= totalDirPages
-                            ? "pointer-events-none opacity-40"
-                            : "bg-card text-foreground hover:bg-muted"
-                        }`}
-                      >
-                        Next
-                        <ChevronRight size={14} />
-                      </Link>
-                    </div>
-                  </div>
-                )}
-                </>
-              )}
-            </div>
-          </section>
         </div>
       </main>
     </PageShell>
+  );
+}
+
+function DepartmentsGrid({
+  departments,
+}: {
+  departments: Awaited<ReturnType<typeof getDepartmentStats>>;
+}) {
+  if (departments.length === 0) {
+    return (
+      <p className="py-10 text-center text-sm text-muted-foreground">
+        No department data yet.
+      </p>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {departments.map((d) => (
+        <div
+          key={d.body}
+          className="rounded-xl border border-border bg-card p-4 shadow-sm"
+        >
+          <div className="flex items-start gap-3">
+            <AuthorityAvatar name={d.name} src={d.photoUrl} size={44} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-foreground">
+                {d.name}
+              </p>
+              <p className="text-[11px] font-medium text-muted-foreground">
+                {d.type}
+              </p>
+            </div>
+            {d.total === 0 && (
+              <span className="rounded-md bg-muted px-2 py-1 text-[10px] font-semibold text-muted-foreground">
+                No reports yet
+              </span>
+            )}
+          </div>
+
+          {d.total === 0 ? (
+            <p className="mt-4 text-xs text-muted-foreground">
+              Reports routed to this body will appear here.
+            </p>
+          ) : (
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg bg-muted/60 px-2 py-2">
+                <p className="text-sm font-bold tabular-nums text-foreground">
+                  {d.resolutionRate.toFixed(0)}%
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  Resolution
+                </p>
+              </div>
+              <div className="rounded-lg bg-muted/60 px-2 py-2">
+                <p className="text-sm font-bold tabular-nums text-foreground">
+                  {d.open}
+                </p>
+                <p className="text-[10px] text-muted-foreground">Open</p>
+              </div>
+              <div className="rounded-lg bg-muted/60 px-2 py-2">
+                <p className="text-sm font-bold tabular-nums text-rose-500">
+                  {d.overdue}
+                </p>
+                <p className="text-[10px] text-muted-foreground">Overdue</p>
+              </div>
+              <div className="rounded-lg bg-muted/60 px-2 py-2">
+                <p className="text-sm font-bold tabular-nums text-foreground">
+                  {d.avgDaysToResolve !== null
+                    ? `${d.avgDaysToResolve.toFixed(1)}d`
+                    : "-"}
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  Avg days
+                </p>
+              </div>
+              <div className="rounded-lg bg-muted/60 px-2 py-2">
+                <p className="text-sm font-bold tabular-nums text-foreground">
+                  {d.reopened}
+                </p>
+                <p className="text-[10px] text-muted-foreground">Reopened</p>
+              </div>
+              <div className="rounded-lg bg-muted/60 px-2 py-2">
+                <p className="text-sm font-bold tabular-nums text-foreground">
+                  {d.total}
+                </p>
+                <p className="text-[10px] text-muted-foreground">Total</p>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RankingList({
+  title,
+  rows,
+  empty,
+}: {
+  title: string;
+  rows: {
+    key: string;
+    rank: number;
+    name: string;
+    sub: string;
+    photoUrl: string | null;
+    metric: string;
+  }[];
+  empty: string;
+}) {
+  return (
+    <div>
+      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {title}
+      </p>
+      {rows.length === 0 ? (
+        <p className="rounded-xl bg-muted/60 px-4 py-6 text-center text-xs text-muted-foreground">
+          {empty}
+        </p>
+      ) : (
+        <ol className="space-y-2">
+          {rows.map((r) => (
+            <li
+              key={r.key}
+              className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5"
+            >
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                  r.rank <= 3
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {r.rank}
+              </span>
+              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted text-xs font-semibold text-primary">
+                {r.photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={r.photoUrl}
+                    alt={r.name}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  r.name.charAt(0)
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-foreground">
+                  {r.name}
+                </p>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {r.sub}
+                </p>
+              </div>
+              <span className="shrink-0 text-xs font-bold tabular-nums text-green-600">
+                {r.metric}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+function MlaSection({
+  paged,
+  total,
+  rankedCount,
+  sortKey,
+  q,
+  page,
+  totalPages,
+  rankById,
+}: {
+  paged: MlaResponsivenessRow[];
+  total: number;
+  rankedCount: number;
+  sortKey: SortKey;
+  q: string;
+  page: number;
+  totalPages: number;
+  rankById: Map<string, number>;
+}) {
+  const from = total === 0 ? 0 : (page - 1) * MLA_PAGE_SIZE + 1;
+  const to = Math.min(page * MLA_PAGE_SIZE, total);
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">
+          {rankedCount} MLAs ranked · minimum {MIN_SAMPLE} escalations
+          {q && ` · ${total} match${total === 1 ? "" : "es"} for "${q}"`}
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {SORT_OPTIONS.map((o) => (
+            <Link
+              key={o.key}
+              href={tabHref("mlas", o.key, q)}
+              className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                sortKey === o.key
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {o.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <form
+        action="/leaderboard"
+        method="get"
+        className="mb-5 flex max-w-md gap-2"
+      >
+        <input type="hidden" name="tab" value="mlas" />
+        <input type="hidden" name="sort" value={sortKey} />
+        <div className="relative flex-1">
+          <Search
+            size={14}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="Search MLA or constituency..."
+            className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
+          />
+        </div>
+        <button
+          type="submit"
+          className="h-10 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+        >
+          Search
+        </button>
+      </form>
+
+      {paged.length === 0 ? (
+        <p className="py-10 text-center text-sm text-muted-foreground">
+          {q ? `No MLAs match "${q}".` : "No MLA data yet."}
+        </p>
+      ) : (
+        <>
+          <div className="space-y-3 lg:hidden">
+            {paged.map((row) => (
+              <MlaMobileCard
+                key={row.mlaId}
+                row={row}
+                rank={row.ranked ? (rankById.get(row.mlaId) ?? null) : null}
+              />
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[900px] text-left">
+              <thead>
+                <tr className="border-b border-border">
+                  {[
+                    "MLA",
+                    "Escalated",
+                    "Ack rate",
+                    "Median response",
+                    "Follow-ups",
+                    "No response",
+                    "Constituency outcomes",
+                  ].map((h) => (
+                    <th
+                      key={h}
+                      className="whitespace-nowrap px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {paged.map((row) => (
+                  <MlaTableRow
+                    key={row.mlaId}
+                    row={row}
+                    rank={row.ranked ? (rankById.get(row.mlaId) ?? null) : null}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+            <p className="text-xs text-muted-foreground">
+              Showing {from}–{to} of {total}
+            </p>
+            <div className="flex items-center gap-2">
+              {page > 1 ? (
+                <Link
+                  href={tabHref("mlas", sortKey, q, page - 1)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <ChevronLeft size={13} /> Prev
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground/50">
+                  <ChevronLeft size={13} /> Prev
+                </span>
+              )}
+              <span className="text-xs font-semibold tabular-nums text-muted-foreground">
+                {page} / {totalPages}
+              </span>
+              {page < totalPages ? (
+                <Link
+                  href={tabHref("mlas", sortKey, q, page + 1)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Next <ChevronRight size={13} />
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground/50">
+                  Next <ChevronRight size={13} />
+                </span>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function MlaMobileCard({
+  row,
+  rank,
+}: {
+  row: MlaResponsivenessRow;
+  rank: number | null;
+}) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <div className="flex items-center gap-3">
+        {rank !== null && (
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
+            #{rank}
+          </span>
+        )}
+        <MlaAvatar row={row} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-foreground">
+            {row.name}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {row.constituency}
+          </p>
+        </div>
+      </div>
+
+      {!row.ranked ? (
+        <p className="mt-3 rounded-lg bg-muted/60 px-3 py-2 text-xs font-medium text-muted-foreground">
+          Not enough data yet - needs {MIN_SAMPLE} escalations
+        </p>
+      ) : (
+        <div className="mt-3 grid grid-cols-2 gap-2 text-center">
+          <div className="rounded-lg bg-muted/60 px-2 py-2">
+            <p className="text-sm font-bold tabular-nums text-foreground">
+              {row.ackRate.toFixed(0)}%
+            </p>
+            <p className="text-[10px] text-muted-foreground">
+              Ack rate ({row.acknowledged}/{row.escalated})
+            </p>
+          </div>
+          <div className="rounded-lg bg-muted/60 px-2 py-2">
+            <p className="text-sm font-bold tabular-nums text-foreground">
+              {formatHours(row.medianAckHours)}
+            </p>
+            <p className="text-[10px] text-muted-foreground">Median response</p>
+          </div>
+          <div className="rounded-lg bg-muted/60 px-2 py-2">
+            <p className="text-sm font-bold tabular-nums text-foreground">
+              {row.followUps}
+            </p>
+            <p className="text-[10px] text-muted-foreground">Follow-ups</p>
+          </div>
+          <div className="rounded-lg bg-muted/60 px-2 py-2">
+            <p className="text-sm font-bold tabular-nums text-rose-500">
+              {row.noResponse}
+            </p>
+            <p className="text-[10px] text-muted-foreground">No response</p>
+          </div>
+        </div>
+      )}
+
+      {row.outcomes.length > 0 && (
+        <div className="mt-3 border-t border-border pt-3">
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Constituency outcomes
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {row.outcomes.map((o) => (
+              <span
+                key={o.body}
+                className="rounded-md bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground"
+              >
+                {o.name}: {o.resolved} fixed · {o.open} open
+                {o.overdue > 0 ? ` · ${o.overdue} overdue` : ""}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MlaTableRow({
+  row,
+  rank,
+}: {
+  row: MlaResponsivenessRow;
+  rank: number | null;
+}) {
+  return (
+    <tr className="border-b border-border/60 transition-colors last:border-0 hover:bg-muted/30">
+      <td className="px-3 py-3">
+        <div className="flex items-center gap-3">
+          {rank !== null && (
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
+              #{rank}
+            </span>
+          )}
+          <MlaAvatar row={row} />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-foreground">
+              {row.name}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              {row.constituency}
+            </p>
+          </div>
+        </div>
+      </td>
+      <td className="px-3 py-3 text-sm tabular-nums text-foreground">
+        {row.ranked ? row.escalated : "-"}
+      </td>
+      <td className="px-3 py-3">
+        {row.ranked ? (
+          <span className="text-sm font-semibold tabular-nums text-green-600">
+            {row.ackRate.toFixed(0)}%
+          </span>
+        ) : (
+          <span className="text-xs font-medium text-muted-foreground">
+            Not enough data yet
+          </span>
+        )}
+      </td>
+      <td className="px-3 py-3">
+        {row.ranked ? (
+          <span className="flex items-center gap-1.5 text-sm tabular-nums text-foreground">
+            <Timer size={13} className="text-muted-foreground" />
+            {formatHours(row.medianAckHours)}
+          </span>
+        ) : (
+          "-"
+        )}
+      </td>
+      <td className="px-3 py-3 text-sm tabular-nums text-foreground">
+        {row.ranked ? row.followUps : "-"}
+      </td>
+      <td className="px-3 py-3">
+        {row.ranked ? (
+          <span
+            className={`text-sm font-semibold tabular-nums ${
+              row.noResponse > 0 ? "text-rose-500" : "text-foreground"
+            }`}
+          >
+            {row.noResponse}
+          </span>
+        ) : (
+          "-"
+        )}
+      </td>
+      <td className="px-3 py-3">
+        {row.outcomes.length === 0 ? (
+          <span className="text-xs text-muted-foreground">-</span>
+        ) : (
+          <div className="flex max-w-[280px] flex-wrap gap-1.5">
+            {row.outcomes.map((o) => (
+              <span
+                key={o.body}
+                className="rounded-md bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground"
+              >
+                {o.name}: {o.resolved} fixed, {o.open} open
+                {o.overdue > 0 ? `, ${o.overdue} overdue` : ""}
+              </span>
+            ))}
+          </div>
+        )}
+      </td>
+    </tr>
   );
 }

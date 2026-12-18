@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useUpvoteMutation } from "@/hooks/useUpvoteMutation";
-import { getStatusStyle, type ReportStatus } from "@/lib/styleHelpers";
+import { getStatusStyle, type ReportStatus } from "@/lib/ui/styleHelpers";
 
 type FeedCardProps = {
   id: string;

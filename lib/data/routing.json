@@ -1,0 +1,417 @@
+{
+  "corporations": [
+    {
+      "code": "GHMC",
+      "name": "Greater Hyderabad Municipal Corporation",
+      "zones": [
+        "Secunderabad",
+        "Khairatabad",
+        "Golconda",
+        "Charminar",
+        "Rajendranagar",
+        "Shamshabad"
+      ],
+      "circleCount": 30,
+      "wardCount": 150,
+      "generalHelpline": "040-21111111",
+      "grievancePortal": null,
+      "photoUrl": "/authorities/ghmc.jpg"
+    },
+    {
+      "code": "CMC",
+      "name": "Cyberabad Municipal Corporation",
+      "zones": [
+        "Serilingampally",
+        "Kukatpally",
+        "Quthbullapur"
+      ],
+      "circleCount": 16,
+      "wardCount": 76,
+      "generalHelpline": null,
+      "grievancePortal": null,
+      "photoUrl": "/authorities/cmc.png"
+    },
+    {
+      "code": "MMC",
+      "name": "Malkajgiri Municipal Corporation",
+      "zones": [
+        "Malkajgiri",
+        "L.B. Nagar",
+        "Uppal"
+      ],
+      "circleCount": 14,
+      "wardCount": 74,
+      "generalHelpline": null,
+      "grievancePortal": null,
+      "photoUrl": "/authorities/mmc.png"
+    }
+  ],
+  "departments": {
+    "water_supply_and_sewerage": {
+      "category": "Water supply and sewerage",
+      "authorityType": "state_agency",
+      "authorityName": "Hyderabad Metropolitan Water Supply and Sewerage Board (HMWSSB)",
+      "helpline": "155313",
+      "portalOrApp": "HMWSSB Citizen Services",
+      "slaHours": null,
+      "notes": "Route water supply interruptions, tanker requests, pipeline leakage, sewer overflow and missing manhole complaints to HMWSSB.",
+      "photoUrl": "/authorities/hmwssb.jpg"
+    },
+    "electricity_and_power": {
+      "category": "Electricity and power",
+      "authorityType": "state_agency",
+      "authorityName": "Telangana Southern Power Distribution Company Limited (TGSPDCL)",
+      "helpline": "1912",
+      "portalOrApp": "https://www.tgsouthernpower.org/",
+      "slaHours": null,
+      "notes": "Route power outages, transformer failures, damaged electrical lines and electricity supply complaints to TGSPDCL.",
+      "photoUrl": "/authorities/tgspdcl.webp"
+    },
+    "roads_and_potholes": {
+      "category": "Roads and potholes",
+      "authorityType": "corporation_wing",
+      "authorityName": "Municipal Engineering Wing of the respective GHMC, CMC or MMC corporation",
+      "helpline": "8125966586",
+      "portalOrApp": null,
+      "slaHours": null,
+      "notes": "Route municipal road repairs, potholes, footpaths and local road infrastructure complaints to the corporation Engineering Wing. Confirm ownership before routing major arterial roads.",
+      "photoUrl": "/authorities/ghmc-engineering.webp"
+    },
+    "streetlights": {
+      "category": "Streetlights",
+      "authorityType": "corporation_wing",
+      "authorityName": "Municipal Electrical and Street Lighting Wing of the respective corporation",
+      "helpline": "8125966586",
+      "portalOrApp": null,
+      "slaHours": null,
+      "notes": "Route non-functional streetlights, damaged lighting infrastructure and public-road lighting complaints to the municipal electrical wing.",
+      "photoUrl": "/authorities/electrical-wing.png"
+    },
+    "garbage_and_sanitation": {
+      "category": "Garbage and sanitation",
+      "authorityType": "corporation_wing",
+      "authorityName": "Municipal Sanitation and Solid Waste Management Wing of the respective corporation",
+      "helpline": "8125966586",
+      "portalOrApp": null,
+      "slaHours": null,
+      "notes": "Route missed garbage collection, overflowing bins, illegal dumping, waste transportation and street-cleaning complaints to the respective corporation. MMC also has a reported WhatsApp service at 9063421300.",
+      "photoUrl": "/authorities/solid-waste.png"
+    },
+    "drainage_and_flooding": {
+      "category": "Drainage and flooding",
+      "authorityType": "corporation_wing",
+      "authorityName": "Municipal Engineering and Storm Water Drainage Wing, coordinated with HYDRAA Disaster Management Wing where necessary",
+      "helpline": "1070",
+      "portalOrApp": "https://hydraa.telangana.gov.in/",
+      "slaHours": null,
+      "notes": "Route local drain blockages and stormwater infrastructure defects to the corporation. Route active flooding, emergency rescue and major disaster-response incidents to HYDRAA.",
+      "photoUrl": "/authorities/hydraa.png"
+    },
+    "illegal_construction_and_encroachments": {
+      "category": "Illegal construction and encroachments",
+      "authorityType": "corporation_wing",
+      "authorityName": "Municipal Town Planning and Enforcement Wing; HYDRAA Asset Protection Wing for public-asset encroachments",
+      "helpline": "1070",
+      "portalOrApp": "https://hydraa.telangana.gov.in/",
+      "slaHours": null,
+      "notes": "Route unauthorized building activity and building-plan violations to municipal Town Planning. Route encroachments involving lakes, nalas, parks, open spaces and government land to HYDRAA where applicable.",
+      "photoUrl": "/authorities/hydraa.png"
+    },
+    "parks_and_greenery": {
+      "category": "Parks and greenery",
+      "authorityType": "corporation_wing",
+      "authorityName": "Urban Biodiversity Department and Municipal Parks Wing of the respective corporation",
+      "helpline": null,
+      "portalOrApp": null,
+      "slaHours": null,
+      "notes": "Route municipal park maintenance, tree maintenance, green spaces and urban biodiversity complaints to the corporation's Urban Biodiversity Wing. Public-asset encroachment issues may also require HYDRAA.",
+      "photoUrl": "/authorities/biodiversity.png"
+    },
+    "public_health_and_mosquito_control": {
+      "category": "Public health and mosquito control",
+      "authorityType": "corporation_wing",
+      "authorityName": "Municipal Public Health, Entomology and Sanitation Wings",
+      "helpline": null,
+      "portalOrApp": null,
+      "slaHours": null,
+      "notes": "Route mosquito breeding, stagnant-water-related vector control, fogging, public sanitation and municipal disease-prevention complaints to the corporation health and entomology officers.",
+      "photoUrl": "/authorities/public-health.png"
+    },
+    "stray_animals": {
+      "category": "Stray animals",
+      "authorityType": "corporation_wing",
+      "authorityName": "Municipal Veterinary Wing of the respective corporation",
+      "helpline": null,
+      "portalOrApp": null,
+      "slaHours": null,
+      "notes": "Route stray-dog complaints, animal birth control, vaccination, animal welfare and veterinary-related municipal issues to the corporation Veterinary Wing.",
+      "photoUrl": "/authorities/veterinary.png"
+    },
+    "traffic_signals_and_signage": {
+      "category": "Traffic signals and signage",
+      "authorityType": "police",
+      "authorityName": "Hyderabad Traffic Police, Cyberabad Traffic Police or Rachakonda Traffic Police according to jurisdiction",
+      "helpline": "9010203626",
+      "portalOrApp": "https://www.hyderabadpolice.gov.in/",
+      "slaHours": null,
+      "notes": "Route traffic signal failures, traffic signage, road regulation and traffic-management complaints to the relevant Traffic Police commissionerate. Cyberabad Traffic Control Room: 8712663555.",
+      "photoUrl": "/authorities/traffic-police.png"
+    }
+  },
+  "constituencyZones": [
+    {
+      "constituency": "Khairatabad",
+      "corporation": "GHMC",
+      "zone": "Khairatabad",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Jubilee Hills",
+      "corporation": "GHMC",
+      "zone": "Khairatabad",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Nampally",
+      "corporation": "GHMC",
+      "zone": "Golconda",
+      "confidence": "partial_overlap"
+    },
+    {
+      "constituency": "Karwan",
+      "corporation": "GHMC",
+      "zone": "Golconda",
+      "confidence": "partial_overlap"
+    },
+    {
+      "constituency": "Goshamahal",
+      "corporation": "GHMC",
+      "zone": "Golconda",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Charminar",
+      "corporation": "GHMC",
+      "zone": "Charminar",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Chandrayangutta",
+      "corporation": "GHMC",
+      "zone": "Rajendranagar",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Bahadurpura",
+      "corporation": "GHMC",
+      "zone": "Rajendranagar",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Malakpet",
+      "corporation": "GHMC",
+      "zone": "Charminar",
+      "confidence": "partial_overlap"
+    },
+    {
+      "constituency": "Yakutpura",
+      "corporation": "GHMC",
+      "zone": "Charminar",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Amberpet",
+      "corporation": "GHMC",
+      "zone": "Secunderabad",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Musheerabad",
+      "corporation": "GHMC",
+      "zone": "Secunderabad",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Secunderabad",
+      "corporation": "GHMC",
+      "zone": "Secunderabad",
+      "confidence": "partial_overlap"
+    },
+    {
+      "constituency": "Sanathnagar",
+      "corporation": "GHMC",
+      "zone": "Khairatabad",
+      "confidence": "partial_overlap"
+    },
+    {
+      "constituency": "Cantonment",
+      "corporation": "GHMC",
+      "zone": "Secunderabad",
+      "confidence": "partial_overlap"
+    },
+    {
+      "constituency": "Serilingampally",
+      "corporation": "CMC",
+      "zone": "Serilingampally",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Kukatpally",
+      "corporation": "CMC",
+      "zone": "Kukatpally",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Quthbullapur",
+      "corporation": "CMC",
+      "zone": "Quthbullapur",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Uppal",
+      "corporation": "MMC",
+      "zone": "Uppal",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "L.B. Nagar",
+      "corporation": "MMC",
+      "zone": "L.B. Nagar",
+      "confidence": "verified"
+    },
+    {
+      "constituency": "Malkajgiri",
+      "corporation": "MMC",
+      "zone": "Malkajgiri",
+      "confidence": "partial_overlap"
+    },
+    {
+      "constituency": "Rajendranagar",
+      "corporation": "GHMC",
+      "zone": "Rajendranagar",
+      "confidence": "partial_overlap"
+    },
+    {
+      "constituency": "Maheshwaram",
+      "corporation": "GHMC",
+      "zone": "Shamshabad",
+      "confidence": "partial_overlap"
+    },
+    {
+      "constituency": "Ibrahimpatnam",
+      "corporation": "MMC",
+      "zone": "L.B. Nagar",
+      "confidence": "partial_overlap"
+    }
+  ],
+  "demoWards": [
+    {
+      "locality": "Tolichowki",
+      "wardNumber2026": 131,
+      "wardName": "Tolichowki",
+      "circle": "Golconda",
+      "zone": "Golconda",
+      "corporation": "GHMC",
+      "source": "https://www.thehansindia.com/pdf_upload/gomsno292-zones-circles-ghmc-2220-1611868.pdf"
+    },
+    {
+      "locality": "Langar Houz",
+      "wardNumber2026": 134,
+      "wardName": "Langar Houz",
+      "circle": "Karwan",
+      "zone": "Golconda",
+      "corporation": "GHMC",
+      "source": "https://hydatlas.com/ward/langar-houz/"
+    },
+    {
+      "locality": "Mehdipatnam",
+      "wardNumber2026": 141,
+      "wardName": "Mehdipatnam",
+      "circle": "Mehdipatnam",
+      "zone": "Golconda",
+      "corporation": "GHMC",
+      "source": "https://hydatlas.com/ward/mehdipatnam/"
+    },
+    {
+      "locality": "Banjara Hills",
+      "wardNumber2026": 221,
+      "wardName": "Banjara Hills",
+      "circle": "Jubilee Hills",
+      "zone": "Khairatabad",
+      "corporation": "GHMC",
+      "source": "https://www.thehansindia.com/pdf_upload/gomsno292-zones-circles-ghmc-2220-1611868.pdf"
+    },
+    {
+      "locality": "Jubilee Hills",
+      "wardNumber2026": 215,
+      "wardName": "Jubilee Hills",
+      "circle": "Jubilee Hills",
+      "zone": "Khairatabad",
+      "corporation": "GHMC",
+      "source": "https://www.thehansindia.com/pdf_upload/gomsno292-zones-circles-ghmc-2220-1611868.pdf"
+    },
+    {
+      "locality": "Khairatabad",
+      "wardNumber2026": 219,
+      "wardName": "Khairatabad",
+      "circle": "Khairatabad",
+      "zone": "Khairatabad",
+      "corporation": "GHMC",
+      "source": "https://www.thehansindia.com/pdf_upload/gomsno292-zones-circles-ghmc-2220-1611868.pdf"
+    },
+    {
+      "locality": "Gachibowli",
+      "wardNumber2026": 225,
+      "wardName": "Gachibowli",
+      "circle": "Serilingampally",
+      "zone": "Serilingampally",
+      "corporation": "CMC",
+      "source": "https://www.siasat.com/which-cyberabad-municipal-corporation-ward-is-your-area-in-check-here-3385219/"
+    },
+    {
+      "locality": "Madhapur",
+      "wardNumber2026": 232,
+      "wardName": "Madhapur",
+      "circle": "Madhapur",
+      "zone": "Kukatpally",
+      "corporation": "CMC",
+      "source": "https://www.siasat.com/which-cyberabad-municipal-corporation-ward-is-your-area-in-check-here-3385219/"
+    },
+    {
+      "locality": "Kukatpally",
+      "wardNumber2026": 249,
+      "wardName": "Kukatpally",
+      "circle": "Kukatpally",
+      "zone": "Kukatpally",
+      "corporation": "CMC",
+      "source": "https://www.siasat.com/which-cyberabad-municipal-corporation-ward-is-your-area-in-check-here-3385219/"
+    },
+    {
+      "locality": "Secunderabad",
+      "wardNumber2026": null,
+      "wardName": null,
+      "circle": null,
+      "zone": "Secunderabad",
+      "corporation": "GHMC",
+      "source": "https://hydatlas.com/zone/secunderabad/"
+    },
+    {
+      "locality": "L.B. Nagar",
+      "wardNumber2026": null,
+      "wardName": null,
+      "circle": "L.B. Nagar",
+      "zone": "L.B. Nagar",
+      "corporation": "MMC",
+      "source": "https://hydatlas.com/circle/lb-nagar/"
+    },
+    {
+      "locality": "Uppal",
+      "wardNumber2026": 28,
+      "wardName": "Uppal",
+      "circle": "Uppal",
+      "zone": "Uppal",
+      "corporation": "MMC",
+      "source": "https://www.thehansindia.com/pdf_upload/gomsno292-zones-circles-ghmc-2220-1611868.pdf"
+    }
+  ]
+}

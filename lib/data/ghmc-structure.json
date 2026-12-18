@@ -1,0 +1,3040 @@
+{
+  "meta": {
+    "asOf": "2026-12-17",
+    "sources": [
+      {
+        "id": "s1",
+        "title": "G.O. Ms. No. 292 - Re-organisation of GHMC into 12 Zones, 60 Circles, and 300 Wards (Annexure)",
+        "url": "https://www.credaihyd.org/wp-content/uploads/GOs/MAUD%20and%20GHMC/GO%20Ms%20No%20292%20%20Zones%20%26%20Circles%20-%20GHMC%20-%2022.20%20dtd%2024.12.2025.pdf",
+        "publisher": "Government of Telangana, MA&UD (GHMC-1) Department",
+        "date": "2025-12-24"
+      },
+      {
+        "id": "s2",
+        "title": "Telangana Gazette Extraordinary No. 34 - Constitution of (3) Three Municipal Corporations",
+        "url": "https://tggazette.cgg.gov.in/viewDocument/1771840080633",
+        "publisher": "Government of Telangana, MA&UD (GHMC-1) Department",
+        "date": "2026-02-11"
+      },
+      {
+        "id": "s3",
+        "title": "G.O. Ms. No. 55 - Reorganisation of CURE into Cyberabad, Malkajgiri and Greater Hyderabad Municipal Corporations",
+        "url": "https://www.scribd.com/document/998572978/GO-Ms-No-55-Dt-11-02-2026-CURE-Constitution-of-3-Municipal-Corporations",
+        "publisher": "Government of Telangana, MA&UD (GHMC-1) Department",
+        "date": "2026-02-11"
+      },
+      {
+        "id": "s4",
+        "title": "Cyberabad Municipal Corporation Official Portal",
+        "url": "https://cmc.telangana.gov.in/",
+        "publisher": "Cyberabad Municipal Corporation",
+        "date": null
+      },
+      {
+        "id": "s5",
+        "title": "Cyberabad Municipal Corporation Key Contacts",
+        "url": "https://cmc.telangana.gov.in/KeyContacts.aspx",
+        "publisher": "Cyberabad Municipal Corporation",
+        "date": null
+      },
+      {
+        "id": "s6",
+        "title": "Cyberabad Municipal Corporation Property Tax",
+        "url": "https://cmc.telangana.gov.in/Propertytax.aspx",
+        "publisher": "Cyberabad Municipal Corporation",
+        "date": null
+      },
+      {
+        "id": "s7",
+        "title": "Malkajgiri Municipal Corporation Official Portal",
+        "url": "https://mmc.telangana.gov.in/",
+        "publisher": "Malkajgiri Municipal Corporation",
+        "date": null
+      },
+      {
+        "id": "s8",
+        "title": "Greater Hyderabad Municipal Corporation Official Portal",
+        "url": "https://www.ghmc.gov.in/",
+        "publisher": "Greater Hyderabad Municipal Corporation",
+        "date": null
+      },
+      {
+        "id": "s9",
+        "title": "MA&UD Department Officials Directory",
+        "url": "https://www.telangana.gov.in/departments/municipal-administration-urban-development/",
+        "publisher": "Government of Telangana",
+        "date": null
+      },
+      {
+        "id": "s10",
+        "title": "The Core Urban Region (Integrated Governance) Act, 2026",
+        "url": "https://cmc.telangana.gov.in/img_NewDesign/TheCoreUrban.pdf",
+        "publisher": "Government of Telangana",
+        "date": "2026"
+      },
+      {
+        "id": "s11",
+        "title": "Hyderabad Disaster Response and Asset Protection Agency (HYDRAA) Official Portal",
+        "url": "https://hydraa.telangana.gov.in/",
+        "publisher": "HYDRAA, Government of Telangana",
+        "date": null
+      },
+      {
+        "id": "s12",
+        "title": "About HYDRAA",
+        "url": "https://hydraa.telangana.gov.in/about",
+        "publisher": "HYDRAA, Government of Telangana",
+        "date": null
+      },
+      {
+        "id": "s13",
+        "title": "HYDRAA Disaster Management Units",
+        "url": "https://hydraa.telangana.gov.in/functions/disaster-management",
+        "publisher": "HYDRAA, Government of Telangana",
+        "date": null
+      },
+      {
+        "id": "s14",
+        "title": "Telangana BuildNow GO and Act Portal",
+        "url": "https://buildnow.telangana.gov.in/go-and-act",
+        "publisher": "Government of Telangana, MA&UD Department",
+        "date": null
+      },
+      {
+        "id": "s15",
+        "title": "Hyderabad Traffic Police Contact Us",
+        "url": "https://echallan.tspolice.gov.in/htp/contact_us.html",
+        "publisher": "Hyderabad Traffic Police / Telangana Police",
+        "date": null
+      },
+      {
+        "id": "s16",
+        "title": "MMC Building Permit Approval Order (Additional Chief City Planner)",
+        "url": "https://rerait.telangana.gov.in/PrintPreview/GetUserDocumentFileContent?ID=715563&Division=1&RoleID=1&CurrentUserID=0&CerUserID=187135&CerRoleID=1&ProjectId=56466%2F1",
+        "publisher": "Malkajgiri Municipal Corporation / TG RERA",
+        "date": "2026-05-11"
+      },
+      {
+        "id": "s17",
+        "title": "CMC Standing Committee Agenda (29 Oct 2026)",
+        "url": "https://cmc.telangana.gov.in/Documents/291020260610_SC%20including%208.pdf",
+        "publisher": "Cyberabad Municipal Corporation",
+        "date": "2026-10-29"
+      },
+      {
+        "id": "s18",
+        "title": "GHMC HRMS Payroll RFP (Zone and Circle Structure)",
+        "url": "https://mmc.telangana.gov.in/Documents/20260727153125442GHMC_RFP_HRMS_Payroll_2026_final2.pdf",
+        "publisher": "Malkajgiri Municipal Corporation / GHMC",
+        "date": "2026-07-27"
+      },
+      {
+        "id": "s19",
+        "title": "Commercial Taxes Department Reorganisation Order (Uppal Zone Circles)",
+        "url": "https://www.tgct.gov.in/tgportal/Docs/A(1)-52-2026.pdf",
+        "publisher": "Government of Telangana, Commercial Taxes Department",
+        "date": "2026"
+      },
+      {
+        "id": "s20",
+        "title": "Sri J. Srinivas Yadav vs The State Of Telangana (W.A. No. 302 of 2026)",
+        "url": "https://indiankanoon.org/doc/171046739/",
+        "publisher": "High Court for the State of Telangana",
+        "date": "2026-10-01"
+      },
+      {
+        "id": "s21",
+        "title": "CURE Act notification today, to replace GHMC framework",
+        "url": "https://www.newindianexpress.com/cities/hyderabad/2026/Oct/02/cure-act-notification-today-to-replace-ghmc-framework",
+        "publisher": "The New Indian Express",
+        "date": "2026-10-02"
+      },
+      {
+        "id": "s22",
+        "title": "Hyderabad's big civic reset: What the CURE Act changes",
+        "url": "https://www.newindianexpress.com/explainers/2026/Nov/12/hyderabads-big-civic-reset-what-the-cure-act-changes",
+        "publisher": "The New Indian Express",
+        "date": "2026-11-12"
+      },
+      {
+        "id": "s23",
+        "title": "Hyderabad Corporation introduces app for civic services (MyCURE)",
+        "url": "https://www.thenewsminute.com/telangana/hyderabad-corporation-introduces-app-for-civic-services",
+        "publisher": "The News Minute",
+        "date": "2026-02-19"
+      },
+      {
+        "id": "s24",
+        "title": "Explainer: Telangana's CURE Bill seeks to reshape governance in Hyderabad",
+        "url": "https://www.thenewsminute.com/telangana/explainer-telanganas-cure-bill-seeks-to-reshape-governance-in-hyderabad",
+        "publisher": "The News Minute",
+        "date": "2026-07-06"
+      },
+      {
+        "id": "s25",
+        "title": "Govt Approves Rs. 77.31 Cr for Traffic Signal Maintenance in Hyderabad",
+        "url": "https://www.deccanchronicle.com/southern-states/telangana/govt-approves-rs7731-cr-for-traffic-signal-maintenance-in-hyderabad-1969789",
+        "publisher": "Deccan Chronicle",
+        "date": "2026-07-10"
+      },
+      {
+        "id": "s26",
+        "title": "GHMC's helpline for dog-bite cases likely to be functional by next week",
+        "url": "https://www.newindianexpress.com/cities/hyderabad/2024/Aug/04/ghmcs-helpline-for-dog-bite-cases-likely-to-be-functional-by-next-week",
+        "publisher": "The New Indian Express",
+        "date": "2024-08-04"
+      },
+      {
+        "id": "s27",
+        "title": "Telangana govt splits Greater Hyderabad into three municipal corporations",
+        "url": "https://www.ap7am.com/en/120205/telangana-govt-splits-greater-hyderabad-into-three-municipal-corporations",
+        "publisher": "AP7AM / IANS",
+        "date": "2026-02-11"
+      },
+      {
+        "id": "s28",
+        "title": "Telangana govt splits GHMC, Cyberabad and Malkajgiri corporations created",
+        "url": "https://www.siasat.com/telangana-govt-splits-ghmc-cyberabad-and-malkajgiri-corporations-created-3340108/",
+        "publisher": "Siasat",
+        "date": "2026-02-11"
+      },
+      {
+        "id": "s29",
+        "title": "GHMC trifurcation challenged in Telangana High Court",
+        "url": "https://thesouthfirst.com/telangana/ghmc-trifurcation-challenged-in-telangana-high-court-bjp-sees-political-motives/",
+        "publisher": "The South First",
+        "date": "2026-02-20"
+      },
+      {
+        "id": "s30",
+        "title": "Hyderabad Traffic Police Launch New EChallan Website for Traffic Complaints",
+        "url": "https://www.andhrajyothy.com/2026/telangana/hyderabad-traffic-police-launch-new-echallan-website-for-traffic-complaints-1567856.html",
+        "publisher": "Andhra Jyothy (ABN)",
+        "date": "2026-10-16"
+      },
+      {
+        "id": "s31",
+        "title": "My Cure Mobile App Listing (cgg.gov.ghmc)",
+        "url": "https://play.google.com/store/apps/details?id=cgg.gov.ghmc&hl=en_IN",
+        "publisher": "Centre for Good Governance / Google Play",
+        "date": null
+      },
+      {
+        "id": "s32",
+        "title": "CURE Officer App Listing (in.gov.cgg.ghmcofficerslogin)",
+        "url": "https://www.appbrain.com/app/cure-officer-app/in.gov.cgg.ghmcofficerslogin",
+        "publisher": "Centre for Good Governance / AppBrain",
+        "date": "2026-03-23"
+      },
+      {
+        "id": "s33",
+        "title": "HMWSSB Portal and Helpline Reference",
+        "url": "https://www.eenadu.net/telugu-news/districts/hyderabad-news/529/126094307",
+        "publisher": "Eenadu",
+        "date": null
+      },
+      {
+        "id": "s34",
+        "title": "HMWSSB Citizen Services Presentation",
+        "url": "https://icrier.org/Urbanisation/events/17-Feb-2014-bhopal/M.satanarayana.pdf",
+        "publisher": "ICRIER / HMWSSB",
+        "date": "2014-02-17"
+      }
+    ],
+    "conflicts": [
+      "GHMC zone count: G.O. Ms. No. 55 (s3), HYDRAA (s12, s13), and AP7AM (s27) confirm GHMC retains 6 zones (Shamshabad, Rajendranagar, Charminar, Golconda, Khairatabad, Secunderabad), whereas Siasat (s28) omits Secunderabad and lists only 5 zones.",
+      "Feb 2026 trifurcation order number: Gazette Extraordinary No. 34 header (s2) displays 'G.O. Ms. No. 00', whereas the full order text (s3) and news reports (s29) confirm G.O. Ms. No. 55 dated 11.02.2026; BuildNow (s14) also lists G.O.Ms.No.45 dated 05.02.2026 for the three-corporation notification.",
+      "Uppal Zone circle numbering in G.O. Ms. No. 292 (s1): The Annexure table prints '11 - Boduppal' for Ward 11 and '12 - Chengicherla' for Ward 12 under Uppal Zone, duplicating Circle 11 (Nagole) and Circle 12 (Saroornagar) under LB Nagar Zone. MMC's official portal (s7: 14 circles total) and Commercial Taxes order (s19) confirm Uppal Zone ends at Circle 10 - Boduppal, so Wards 9-12 belong to Circle 10 - Boduppal.",
+      "Traffic signal responsibility: State government sanctioned Rs. 77.31 crore to GHMC in July 2026 for O&M of 404 traffic/pelican signals across three police commissionerates (s25), whereas citizen traffic/signal complaints are routed via Hyderabad Traffic Police helpline/WhatsApp 9010203626 and echallan.tspolice.gov.in/htp/ (s15, s30).",
+      "Map file vs. current 300-ward structure mismatches: (1) The map file lists 145 entries using pre-December 2025 150-ward numbering, whereas current administration has 300 wards across GHMC (150), CMC (76), and MMC (74) (s1, s4, s7); 0 of 145 map-file ward numbers match current ward numbers (e.g., old Ward 1 Kapra is now Ward 14 in MMC; old Ward 91 Khairatabad is now Ward 219 in GHMC; old Ward 105 Gachibowli is now Ward 225 in CMC). (2) Duplicate key in map file: Ward 37 appears twice (Rein Bazar and Kurmaguda). (3) Five map-file ward names have no ward match in G.O. Ms. No. 292: Jeedimetla (old 132; now Circle 55 - Jeedimetla, not a ward), Kurmaguda (old 37), Uppuguda (old 44), Moghalpura (old 33), and Shalibanda (old 48; closest current name is Ward 104 - Shah Ali Banda). (4) Thirty map-file ward names have spelling, spacing, or naming differences from G.O. Ms. No. 292 (Macha Bolarum -> Macha Bollaram; Dr A S Rao Nagar -> Dr AS Rao Nagar; Chilka Nagar -> Chilkanagar; Hasthinapuram -> Hastinapuram; East Anand Bagh -> East Anandbagh; Jagathgirigutta -> Jagathgiri Gutta; Alwyn Colony -> Allwyn Colony; Subash Nagar -> Subhash Nagar; Chandanagar -> Chanda Nagar; Himayath Nagar -> Himayathnagar; Gandhinagar -> Gandhi Nagar; Bansilapet -> Bansilalpet; Lalithabagh -> Lalitha Bagh; Ramnaspura -> Ramnasthpura; Puranapool -> Purana Pul; Patthergatti -> Pathergatti; Mangalhat -> Manghalhat; Vijay Nagar Colony -> Vijayanagar Colony; Nanal Nagar -> Nanalnagar; Sanath Nagar -> Sanathnagar; Rahmath Nagar -> Rahamath Nagar; Rangareddy Nagar -> Ranga Reddy Nagar; Hydernagar -> Hyder Nagar; Alwal -> Temple Alwal; Gautham Nagar -> Goutham Nagar; Akbarbagh -> Akberbagh; Chawni -> Chawani; Santhosh Nagar -> Santosh Nagar; Ramachandrapuram -> Ramachandrapuram (RC Puram); Bharati Nagar -> Bharathi Nagar; plus IS Sadan -> IS SADAN case difference). (5) 160 newly created or merged wards (from 27 merged ULBs and internal splits) and 6 omitted pre-2025 wards are absent from the map file.",
+      "G.O. Ms. No. 292 Ward 245 spelling: extracted as 'Shamshigudaee' in s1 (likely a typographical/OCR variant of Shamshiguda).",
+      "Legal challenge pending: W.P. No. 4891 of 2026 challenging G.O. Ms. No. 55 trifurcation under the Census Act, 1948 remains pending in the Telangana High Court (s29)."
+    ],
+    "unverified": [
+      "Official ghmc.gov.in internal pages and hyderabadwater.gov.in returned empty or unretrieved content; therefore, exact internal municipal wing names and dedicated channels for POTHOLES, ROAD_DAMAGE, and STREETLIGHT could not be verified from official or reputable news sources (third-party directories and user posts cite GHMC/MyCURE, 040-21111111, and 155304).",
+      "Dedicated 24/7 call-centre telephone numbers and WhatsApp numbers specifically for Cyberabad Municipal Corporation (CMC) and Malkajgiri Municipal Corporation (MMC) could not be verified on cmc.telangana.gov.in or mmc.telangana.gov.in.",
+      "GHMC's general civic helpline 040-21111111 and 040-23225397 were verified in reputable news (s26, August 2024) specifically for dog-bite complaints; their continued applicability across all civic categories in GHMC, CMC, and MMC as of December 2026, as well as WhatsApp numbers (8125966586 / 8790715555 / 9848021665), email (csr-ghmc@telangana.gov.in), and toll-free 1800-425-0203 circulating in third-party directories, could not be verified from official sources.",
+      "Exact division of stormwater drainage maintenance between municipal corporations (GHMC/CMC/MMC) and HMWSSB/HYDRAA, as well as dedicated illegal-dumping / C&D debris and footpath encroachment enforcement wings inside the corporations, could not be verified from retrieved official sources.",
+      "HMWSSB WhatsApp (+919154170968), sewerage helpline (14420), customer-support@hyderabadwater.gov.in, and HMWSSB Citizen Services app name could not be verified directly from hyderabadwater.gov.in or telangana.gov.in.",
+      "Whether GHMC continues to manage signal maintenance contracts inside CMC and MMC limits after the July 2026 sanction, and the official citizen signal-complaint channels for Cyberabad and Malkajgiri/Rachakonda Traffic Police, could not be verified."
+    ]
+  },
+  "corporations": [
+    {
+      "id": "ghmc",
+      "name": "Greater Hyderabad Municipal Corporation",
+      "zones": [
+        "Shamshabad",
+        "Rajendranagar",
+        "Charminar",
+        "Golconda",
+        "Khairatabad",
+        "Secunderabad"
+      ],
+      "sourceId": "s3"
+    },
+    {
+      "id": "cmc",
+      "name": "Cyberabad Municipal Corporation",
+      "zones": ["Serilingampally", "Kukatpally", "Quthbullapur"],
+      "sourceId": "s3"
+    },
+    {
+      "id": "mmc",
+      "name": "Malkajgiri Municipal Corporation",
+      "zones": ["Malkajgiri", "Uppal", "LB Nagar"],
+      "sourceId": "s3"
+    }
+  ],
+  "wards": [
+    {
+      "wardNo": 1,
+      "wardName": "Keesara",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "1 - Keesara",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 2,
+      "wardName": "Chandrapuri Colony",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "1 - Keesara",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 3,
+      "wardName": "Jawahar Nagar",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "1 - Keesara",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 4,
+      "wardName": "Dammaiguda",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "1 - Keesara",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 5,
+      "wardName": "Nagaram",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "6 - Ghatkesar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 6,
+      "wardName": "Ghatkesar",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "6 - Ghatkesar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 7,
+      "wardName": "Edulabad",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "6 - Ghatkesar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 8,
+      "wardName": "Pocharam",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "6 - Ghatkesar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 9,
+      "wardName": "Medipally",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "10 - Boduppal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 10,
+      "wardName": "Peerzadiguda",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "10 - Boduppal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 11,
+      "wardName": "Boduppal",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "10 - Boduppal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 12,
+      "wardName": "Chengicherla",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "10 - Boduppal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 13,
+      "wardName": "Vampuguda",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "7 - Kapra",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 14,
+      "wardName": "Kapra",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "7 - Kapra",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 15,
+      "wardName": "Dr AS Rao Nagar",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "7 - Kapra",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 16,
+      "wardName": "Kushaiguda",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "7 - Kapra",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 17,
+      "wardName": "Cherlapally",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "7 - Kapra",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 18,
+      "wardName": "Shakthi Sai Nagar",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "8 - Nacharam",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 19,
+      "wardName": "H.B. Colony",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "8 - Nacharam",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 20,
+      "wardName": "Mallapur",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "8 - Nacharam",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 21,
+      "wardName": "Nacharam",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "8 - Nacharam",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 22,
+      "wardName": "HMT Nagar",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "8 - Nacharam",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 23,
+      "wardName": "Chilkanagar",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "9 - Uppal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 24,
+      "wardName": "Beerappagadda",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "9 - Uppal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 25,
+      "wardName": "Habsiguda",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "9 - Uppal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 26,
+      "wardName": "Ramanthapur",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "9 - Uppal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 27,
+      "wardName": "Venkat Reddy Nagar",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "9 - Uppal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 28,
+      "wardName": "Uppal",
+      "corporationId": "mmc",
+      "zone": "Uppal",
+      "circle": "9 - Uppal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 29,
+      "wardName": "Nagole",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "11 - Nagole",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 30,
+      "wardName": "Kothapet",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "12 - Saroornagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 31,
+      "wardName": "Chaitanyapuri",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "12 - Saroornagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 32,
+      "wardName": "Gaddiannaram",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "12 - Saroornagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 33,
+      "wardName": "Saroornagar",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "12 - Saroornagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 34,
+      "wardName": "Doctors Colony",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "12 - Saroornagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 35,
+      "wardName": "RK Puram",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "12 - Saroornagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 36,
+      "wardName": "NTR Nagar",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "12 - Saroornagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 37,
+      "wardName": "Lingojiguda",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "13 - LB Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 38,
+      "wardName": "Champapet",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "13 - LB Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 39,
+      "wardName": "Kharmanghat",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "13 - LB Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 40,
+      "wardName": "Bairamalguda",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "13 - LB Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 41,
+      "wardName": "Hastinapuram",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "13 - LB Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 42,
+      "wardName": "BN Reddy Nagar",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "14 - Hayathnagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 43,
+      "wardName": "Vanasthalipuram",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "14 - Hayathnagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 44,
+      "wardName": "Chintalkunta",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "14 - Hayathnagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 45,
+      "wardName": "Mansoorabad",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "11 - Nagole",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 46,
+      "wardName": "GSI",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "11 - Nagole",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 47,
+      "wardName": "Lecturers Colony",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "11 - Nagole",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 48,
+      "wardName": "High Court Colony",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "14 - Hayathnagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 49,
+      "wardName": "Sahebnagar",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "14 - Hayathnagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 50,
+      "wardName": "Hayathnagar",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "14 - Hayathnagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 51,
+      "wardName": "Kuntloor",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "11 - Nagole",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 52,
+      "wardName": "Pedda Amberpet",
+      "corporationId": "mmc",
+      "zone": "LB Nagar",
+      "circle": "11 - Nagole",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 53,
+      "wardName": "Thorrur",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "15 - Adibatla",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 54,
+      "wardName": "Kongara Kalan",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "15 - Adibatla",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 55,
+      "wardName": "Adibatla",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "15 - Adibatla",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 56,
+      "wardName": "Turkayamjal",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "15 - Adibatla",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 57,
+      "wardName": "Nadargul",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "16 - Badangpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 58,
+      "wardName": "Prashanthi Hills",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "16 - Badangpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 59,
+      "wardName": "Jillelaguda",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "16 - Badangpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 60,
+      "wardName": "Meerpet",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "16 - Badangpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 61,
+      "wardName": "Badangpet",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "16 - Badangpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 62,
+      "wardName": "Balapur",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "16 - Badangpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 63,
+      "wardName": "Shaheen Nagar",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "17 - Jalpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 64,
+      "wardName": "Pahadi Shareef",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "17 - Jalpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 65,
+      "wardName": "Jalpally",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "17 - Jalpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 66,
+      "wardName": "Thukkuguda",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "18 - Shamshabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 67,
+      "wardName": "Mankhal",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "18 - Shamshabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 68,
+      "wardName": "Bandlaguda",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "23 - Chandrayangutta",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 69,
+      "wardName": "Noori Nagar",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "23 - Chandrayangutta",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 70,
+      "wardName": "Barkas",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "23 - Chandrayangutta",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 71,
+      "wardName": "Kanchanbagh",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "23 - Chandrayangutta",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 72,
+      "wardName": "Chandrayangutta",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "23 - Chandrayangutta",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 73,
+      "wardName": "Riyasat Nagar",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "24 - Jangammet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 74,
+      "wardName": "Lalitha Bagh",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "24 - Jangammet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 75,
+      "wardName": "Jangammet",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "24 - Jangammet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 76,
+      "wardName": "Phool Bagh",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "24 - Jangammet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 77,
+      "wardName": "Quadri Chaman",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "24 - Jangammet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 78,
+      "wardName": "Gowlipura",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "26 - Yakutpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 79,
+      "wardName": "Talab Chanchalam",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "26 - Yakutpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 80,
+      "wardName": "Yakutpura",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "26 - Yakutpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 81,
+      "wardName": "Dabeerpura",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "26 - Yakutpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 82,
+      "wardName": "Rein Bazar",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "26 - Yakutpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 83,
+      "wardName": "Madannapet",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "26 - Yakutpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 84,
+      "wardName": "Bhanu Nagar",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "25 - Santosh Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 85,
+      "wardName": "Santosh Nagar",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "25 - Santosh Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 86,
+      "wardName": "IS SADAN",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "25 - Santosh Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 87,
+      "wardName": "Saraswati Nagar",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "25 - Santosh Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 88,
+      "wardName": "Saidabad",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "27 - Malakpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 89,
+      "wardName": "Asmangadh",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "27 - Malakpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 90,
+      "wardName": "Moosarambagh",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "29 - Moosarambagh",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 91,
+      "wardName": "Old Malakpet",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "29 - Moosarambagh",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 92,
+      "wardName": "MCH Colony",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "29 - Moosarambagh",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 93,
+      "wardName": "Akberbagh",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "27 - Malakpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 94,
+      "wardName": "Chawani",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "27 - Malakpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 95,
+      "wardName": "Kala Dera",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "29 - Moosarambagh",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 96,
+      "wardName": "Azampura",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "29 - Moosarambagh",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 97,
+      "wardName": "Purani Haveli",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "28 - Charminar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 98,
+      "wardName": "Pathergatti",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "28 - Charminar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 99,
+      "wardName": "Hari Bowli",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "28 - Charminar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 100,
+      "wardName": "Qazipura",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "28 - Charminar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 101,
+      "wardName": "Ghansi Bazar",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "28 - Charminar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 102,
+      "wardName": "Purana Pul",
+      "corporationId": "ghmc",
+      "zone": "Charminar",
+      "circle": "28 - Charminar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 103,
+      "wardName": "Doodh Bowli",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "21 - Bahadurpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 104,
+      "wardName": "Shah Ali Banda",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "22 - Falaknuma",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 105,
+      "wardName": "Falaknuma",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "22 - Falaknuma",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 106,
+      "wardName": "Jahanuma",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "22 - Falaknuma",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 107,
+      "wardName": "Nawab Saheb Kunta",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "22 - Falaknuma",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 108,
+      "wardName": "Teegal Kunta",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "21 - Bahadurpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 109,
+      "wardName": "Chandu Lal Baradari",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "21 - Bahadurpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 110,
+      "wardName": "Ramnasthpura",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "21 - Bahadurpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 111,
+      "wardName": "Kishanbagh",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "21 - Bahadurpura",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 112,
+      "wardName": "Attapur",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "20 - Attapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 113,
+      "wardName": "Hyderguda",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "20 - Attapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 114,
+      "wardName": "Suleman Nagar",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "20 - Attapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 115,
+      "wardName": "Shastripuram",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "20 - Attapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 116,
+      "wardName": "Katedan",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "20 - Attapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 117,
+      "wardName": "Mailardevpally",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "20 - Attapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 118,
+      "wardName": "Shamshabad",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "18 - Shamshabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 119,
+      "wardName": "Kothwalguda",
+      "corporationId": "ghmc",
+      "zone": "Shamshabad",
+      "circle": "18 - Shamshabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 120,
+      "wardName": "Rajendra Nagar",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "19 - Rajendra Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 121,
+      "wardName": "Bandlaguda Jagir",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "19 - Rajendra Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 122,
+      "wardName": "Kismatpur",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "19 - Rajendra Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 123,
+      "wardName": "Hydershahkote",
+      "corporationId": "ghmc",
+      "zone": "Rajendranagar",
+      "circle": "19 - Rajendra Nagar",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 124,
+      "wardName": "Narsingi",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "45 - Narsingi",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 125,
+      "wardName": "Kokapet",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "45 - Narsingi",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 126,
+      "wardName": "Gandipet",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "45 - Narsingi",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 127,
+      "wardName": "Manikonda",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "45 - Narsingi",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 128,
+      "wardName": "Neknampur",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "45 - Narsingi",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 129,
+      "wardName": "Nizam Colony",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "32 - Golconda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 130,
+      "wardName": "Nanalnagar",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "32 - Golconda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 131,
+      "wardName": "Tolichowki",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "32 - Golconda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 132,
+      "wardName": "Golconda",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "32 - Golconda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 133,
+      "wardName": "Ibrahimbagh",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "32 - Golconda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 134,
+      "wardName": "Langar Houz",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "31 - Karwan",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 135,
+      "wardName": "Gudimalkapur",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "31 - Karwan",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 136,
+      "wardName": "Karwan",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "31 - Karwan",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 137,
+      "wardName": "Tappachabutra",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "31 - Karwan",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 138,
+      "wardName": "Ziaguda",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "31 - Karwan",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 139,
+      "wardName": "Asif Nagar",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "33 - Mehdipatnam",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 140,
+      "wardName": "Padmanabha Nagar",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "33 - Mehdipatnam",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 141,
+      "wardName": "Mehdipatnam",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "33 - Mehdipatnam",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 142,
+      "wardName": "Syed Nagar",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "33 - Mehdipatnam",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 143,
+      "wardName": "Vijayanagar Colony",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "34 - Masab Tank",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 144,
+      "wardName": "Ahmed Nagar",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "34 - Masab Tank",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 145,
+      "wardName": "Shanti Nagar",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "34 - Masab Tank",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 146,
+      "wardName": "Red Hills",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "35 - Khairatabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 147,
+      "wardName": "Mallepally",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "34 - Masab Tank",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 148,
+      "wardName": "Dattatreya Nagar",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "30 - Goshamahal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 149,
+      "wardName": "Manghalhat",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "30 - Goshamahal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 150,
+      "wardName": "Goshamahal",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "30 - Goshamahal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 151,
+      "wardName": "Begum Bazar",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "30 - Goshamahal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 152,
+      "wardName": "Jambagh",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "30 - Goshamahal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 153,
+      "wardName": "Exhibition Grounds",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "30 - Goshamahal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 154,
+      "wardName": "Gunfoundry",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "35 - Khairatabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 155,
+      "wardName": "BARKATPURA",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "42 - Amberpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 156,
+      "wardName": "Kachiguda",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "42 - Amberpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 157,
+      "wardName": "Golnaka",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "42 - Amberpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 158,
+      "wardName": "Patel Nagar",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "42 - Amberpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 159,
+      "wardName": "Amberpet",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "42 - Amberpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 160,
+      "wardName": "Bagh Amberpet",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "42 - Amberpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 161,
+      "wardName": "Tilak Nagar",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "42 - Amberpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 162,
+      "wardName": "Nallakunta",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "42 - Amberpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 163,
+      "wardName": "Adikmet",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "41 - Musheerabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 164,
+      "wardName": "Bagh Lingampally",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "41 - Musheerabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 165,
+      "wardName": "Gandhi Nagar",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "40 - Kavadiguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 166,
+      "wardName": "Kavadiguda",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "40 - Kavadiguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 167,
+      "wardName": "Bakaram",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "40 - Kavadiguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 168,
+      "wardName": "Bholakpur",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "40 - Kavadiguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 169,
+      "wardName": "Musheerabad",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "41 - Musheerabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 170,
+      "wardName": "Ramnagar",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "41 - Musheerabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 171,
+      "wardName": "Bapuji Nagar",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "41 - Musheerabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 172,
+      "wardName": "Boudha Nagar",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "43 - Tarnaka",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 173,
+      "wardName": "Tarnaka",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "43 - Tarnaka",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 174,
+      "wardName": "Seethaphalmandi",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "43 - Tarnaka",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 175,
+      "wardName": "Chilkalguda",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "43 - Tarnaka",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 176,
+      "wardName": "Mettuguda",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "44 - Mettuguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 177,
+      "wardName": "Lalapet",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "44 - Mettuguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 178,
+      "wardName": "North Lalaguda",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "44 - Mettuguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 179,
+      "wardName": "Addagutta",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "44 - Mettuguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 180,
+      "wardName": "East Anandbagh",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "5 - Malkajgiri",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 181,
+      "wardName": "Mirjalguda",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "5 - Malkajgiri",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 182,
+      "wardName": "Goutham Nagar",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "5 - Malkajgiri",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 183,
+      "wardName": "Malkajgiri",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "5 - Malkajgiri",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 184,
+      "wardName": "Balram Nagar",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "4 - Moula Ali",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 185,
+      "wardName": "Vinayak Nagar",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "4 - Moula Ali",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 186,
+      "wardName": "Moula Ali",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "4 - Moula Ali",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 187,
+      "wardName": "Kakatiya Nagar",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "4 - Moula Ali",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 188,
+      "wardName": "Neredmet",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "4 - Moula Ali",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 189,
+      "wardName": "Yapral",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "1 - Keesara",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 190,
+      "wardName": "Turkapally",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "2 - Alwal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 191,
+      "wardName": "Macha Bollaram",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "2 - Alwal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 192,
+      "wardName": "Temple Alwal",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "2 - Alwal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 193,
+      "wardName": "Venkatapuram",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "2 - Alwal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 194,
+      "wardName": "Bhudevi Nagar",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "2 - Alwal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 195,
+      "wardName": "Kanajiguda",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "2 - Alwal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 196,
+      "wardName": "Monda Market",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "3 - Bowenpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 197,
+      "wardName": "Padmarao Nagar",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "40 - Kavadiguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 198,
+      "wardName": "Bansilalpet",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "40 - Kavadiguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 199,
+      "wardName": "Ramgopalpet",
+      "corporationId": "ghmc",
+      "zone": "Secunderabad",
+      "circle": "40 - Kavadiguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 200,
+      "wardName": "Begumpet",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "39 - Ameerpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 201,
+      "wardName": "Ameerpet",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "39 - Ameerpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 202,
+      "wardName": "SR Nagar",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "39 - Ameerpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 203,
+      "wardName": "BK Guda",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "39 - Ameerpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 204,
+      "wardName": "Sanathnagar",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "39 - Ameerpet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 205,
+      "wardName": "Erragadda",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "38 - Yousufguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 206,
+      "wardName": "Vengal Rao Nagar",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "38 - Yousufguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 207,
+      "wardName": "Srinagar Colony",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "38 - Yousufguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 208,
+      "wardName": "Yousufguda",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "38 - Yousufguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 209,
+      "wardName": "AG Colony",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "38 - Yousufguda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 210,
+      "wardName": "Krishna Nagar",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "37 - Borabanda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 211,
+      "wardName": "Rahamath Nagar",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "37 - Borabanda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 212,
+      "wardName": "Karmika Nagar",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "37 - Borabanda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 213,
+      "wardName": "Rajeev Nagar",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "37 - Borabanda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 214,
+      "wardName": "Borabanda",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "37 - Borabanda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 215,
+      "wardName": "Jubilee Hills",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "36 - Jubilee Hills",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 216,
+      "wardName": "Venkateshwara Colony",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "36 - Jubilee Hills",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 217,
+      "wardName": "Irrum Manzil",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "35 - Khairatabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 218,
+      "wardName": "Somajiguda",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "35 - Khairatabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 219,
+      "wardName": "Khairatabad",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "35 - Khairatabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 220,
+      "wardName": "Himayathnagar",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "35 - Khairatabad",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 221,
+      "wardName": "Banjara Hills",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "36 - Jubilee Hills",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 222,
+      "wardName": "Film Nagar",
+      "corporationId": "ghmc",
+      "zone": "Khairatabad",
+      "circle": "36 - Jubilee Hills",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 223,
+      "wardName": "Shaikpet",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "32 - Golconda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 224,
+      "wardName": "OU Colony",
+      "corporationId": "ghmc",
+      "zone": "Golconda",
+      "circle": "32 - Golconda",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 225,
+      "wardName": "Gachibowli",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "49 - Serilingampally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 226,
+      "wardName": "Nallagandla",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "49 - Serilingampally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 227,
+      "wardName": "Serilingampally",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "49 - Serilingampally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 228,
+      "wardName": "Masjid Banda",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "49 - Serilingampally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 229,
+      "wardName": "Sri Ram Nagar",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "49 - Serilingampally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 230,
+      "wardName": "Anjaiah Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "50 - Madhapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 231,
+      "wardName": "HITEC City",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "50 - Madhapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 232,
+      "wardName": "Madhapur",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "50 - Madhapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 233,
+      "wardName": "Izzath Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "50 - Madhapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 234,
+      "wardName": "Kondapur",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "49 - Serilingampally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 235,
+      "wardName": "Matrusri Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "50 - Madhapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 236,
+      "wardName": "Hafeezpet",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "48 - Miyapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 237,
+      "wardName": "Madeenaguda",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "48 - Miyapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 238,
+      "wardName": "Chanda Nagar",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "48 - Miyapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 239,
+      "wardName": "Deepthisri Nagar",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "48 - Miyapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 240,
+      "wardName": "Miyapur",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "48 - Miyapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 241,
+      "wardName": "Maktha Mahabubpet",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "48 - Miyapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 242,
+      "wardName": "Mayuri Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "50 - Madhapur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 243,
+      "wardName": "Hyder Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "51 - Allwyn Colony",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 244,
+      "wardName": "Bhagya Nagar Colony",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "51 - Allwyn Colony",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 245,
+      "wardName": "Shamshigudaee",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "51 - Allwyn Colony",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 246,
+      "wardName": "Allwyn Colony",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "51 - Allwyn Colony",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 247,
+      "wardName": "Vivekananda Nagar Colony",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "51 - Allwyn Colony",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 248,
+      "wardName": "Venkateshwara Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "51 - Allwyn Colony",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 249,
+      "wardName": "Kukatpally",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "52 - Kukatpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 250,
+      "wardName": "Balaji Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "52 - Kukatpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 251,
+      "wardName": "Vasanth Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "52 - Kukatpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 252,
+      "wardName": "KPHB Colony",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "52 - Kukatpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 253,
+      "wardName": "Kaithalapur",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "52 - Kukatpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 254,
+      "wardName": "Gayatri Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "52 - Kukatpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 255,
+      "wardName": "Allapur",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "53 - Moosapet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 256,
+      "wardName": "Moti Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "53 - Moosapet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 257,
+      "wardName": "Moosapet",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "53 - Moosapet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 258,
+      "wardName": "Prashanth Nagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "53 - Moosapet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 259,
+      "wardName": "Balanagar",
+      "corporationId": "cmc",
+      "zone": "Kukatpally",
+      "circle": "53 - Moosapet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 260,
+      "wardName": "Fateh Nagar",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "3 - Bowenpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 261,
+      "wardName": "Prakash Nagar",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "3 - Bowenpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 262,
+      "wardName": "Old Bowenpally",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "3 - Bowenpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 263,
+      "wardName": "Tellapur",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "46 - Patancheruvu",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 264,
+      "wardName": "Hasmathpet",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "3 - Bowenpally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 265,
+      "wardName": "Muthangi",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "46 - Patancheruvu",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 266,
+      "wardName": "Patancheruvu",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "46 - Patancheruvu",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 267,
+      "wardName": "JP Colony",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "46 - Patancheruvu",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 268,
+      "wardName": "Ramachandrapuram (RC Puram)",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "47 - Ameenpur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 269,
+      "wardName": "Bharathi Nagar",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "47 - Ameenpur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 270,
+      "wardName": "Beeramguda",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "47 - Ameenpur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 271,
+      "wardName": "Ameenpur",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "47 - Ameenpur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 272,
+      "wardName": "Bollaram",
+      "corporationId": "cmc",
+      "zone": "Serilingampally",
+      "circle": "47 - Ameenpur",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 273,
+      "wardName": "Nizampet",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "58 - Nizampet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 274,
+      "wardName": "Bachupally",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "58 - Nizampet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 275,
+      "wardName": "Bhandari Layout",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "58 - Nizampet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 276,
+      "wardName": "Pragathi Nagar",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "58 - Nizampet",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 277,
+      "wardName": "Mahadevpuram",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "57 - Gajularamaram",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 278,
+      "wardName": "Gajularamaram",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "57 - Gajularamaram",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 279,
+      "wardName": "Rodamestri Nagar",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "54 - Chintal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 280,
+      "wardName": "Jagathgiri Gutta",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "54 - Chintal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 281,
+      "wardName": "Ranga Reddy Nagar",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "54 - Chintal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 282,
+      "wardName": "Chintal",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "54 - Chintal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 283,
+      "wardName": "Giri Nagar",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "54 - Chintal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 284,
+      "wardName": "Ganesh Nagar",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "55 - Jeedimetla",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 285,
+      "wardName": "Padma Nagar",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "55 - Jeedimetla",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 286,
+      "wardName": "Quthbullapur",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "55 - Jeedimetla",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 287,
+      "wardName": "Pet Basheerabad",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "55 - Jeedimetla",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 288,
+      "wardName": "Kompally",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "56 - Kompally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 289,
+      "wardName": "Doolapally",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "56 - Kompally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 290,
+      "wardName": "Subhash Nagar",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "56 - Kompally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 291,
+      "wardName": "Shapur Nagar",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "57 - Gajularamaram",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 292,
+      "wardName": "Saibaba Nagar",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "56 - Kompally",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 293,
+      "wardName": "Suraram",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "57 - Gajularamaram",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 294,
+      "wardName": "Bahadurpally",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "59 - Dundigal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 295,
+      "wardName": "Bowrampet",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "59 - Dundigal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 296,
+      "wardName": "Dundigal",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "59 - Dundigal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 297,
+      "wardName": "Medchal",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "60 - Medchal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 298,
+      "wardName": "Pudur-Kistapur",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "60 - Medchal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 299,
+      "wardName": "Gundlapochampally",
+      "corporationId": "cmc",
+      "zone": "Quthbullapur",
+      "circle": "60 - Medchal",
+      "sourceId": "s1"
+    },
+    {
+      "wardNo": 300,
+      "wardName": "Shamirpet",
+      "corporationId": "mmc",
+      "zone": "Malkajgiri",
+      "circle": "1 - Keesara",
+      "sourceId": "s1"
+    }
+  ],
+  "categoryAuthorities": [
+    {
+      "category": "POTHOLES",
+      "authority": null,
+      "wing": null,
+      "complaintChannels": [],
+      "sourceId": null
+    },
+    {
+      "category": "ROAD_DAMAGE",
+      "authority": null,
+      "wing": null,
+      "complaintChannels": [],
+      "sourceId": null
+    },
+    {
+      "category": "GARBAGE",
+      "authority": "Respective Municipal Corporation (GHMC, CMC, or MMC)",
+      "wing": "SWM-HIMWS & Sanitation",
+      "complaintChannels": [
+        {
+          "type": "app",
+          "value": "My CURE (formerly MyGHMC)",
+          "sourceId": "s23"
+        },
+        {
+          "type": "web",
+          "value": "https://cmc.telangana.gov.in/",
+          "sourceId": "s4"
+        },
+        {
+          "type": "web",
+          "value": "https://www.ghmc.gov.in/",
+          "sourceId": "s8"
+        },
+        {
+          "type": "web",
+          "value": "https://mmc.telangana.gov.in/",
+          "sourceId": "s7"
+        },
+        { "type": "whatsapp", "value": null, "sourceId": null },
+        { "type": "phone", "value": null, "sourceId": null }
+      ],
+      "sourceId": "s5"
+    },
+    {
+      "category": "ILLEGAL_DUMPING",
+      "authority": "Respective Municipal Corporation (GHMC, CMC, or MMC) (solid waste management verified; dedicated C&D/illegal-dumping enforcement wing unverified)",
+      "wing": "SWM-HIMWS & Sanitation",
+      "complaintChannels": [
+        {
+          "type": "app",
+          "value": "My CURE (formerly MyGHMC)",
+          "sourceId": "s23"
+        },
+        {
+          "type": "web",
+          "value": "https://cmc.telangana.gov.in/",
+          "sourceId": "s4"
+        },
+        {
+          "type": "web",
+          "value": "https://www.ghmc.gov.in/",
+          "sourceId": "s8"
+        },
+        {
+          "type": "web",
+          "value": "https://mmc.telangana.gov.in/",
+          "sourceId": "s7"
+        },
+        { "type": "whatsapp", "value": null, "sourceId": null }
+      ],
+      "sourceId": "s5"
+    },
+    {
+      "category": "DRAINAGE_SEWAGE",
+      "authority": "Hyderabad Metropolitan Water Supply and Sewerage Board (HMWSSB) for sewerage; HYDRAA for nala protection and waterlogging (municipal stormwater drain authority unverified)",
+      "wing": null,
+      "complaintChannels": [
+        {
+          "type": "phone",
+          "value": "155313 (HMWSSB Customer Care)",
+          "sourceId": "s9"
+        },
+        {
+          "type": "phone",
+          "value": "040-23442844 / 040-23433933 (HMWSSB)",
+          "sourceId": "s9"
+        },
+        {
+          "type": "web",
+          "value": "https://www.hyderabadwater.gov.in",
+          "sourceId": "s33"
+        },
+        { "type": "email", "value": "mdhmwssb@gmail.com", "sourceId": "s9" },
+        {
+          "type": "phone",
+          "value": "1070 (HYDRAA Emergency Helpline)",
+          "sourceId": "s11"
+        },
+        { "type": "whatsapp", "value": null, "sourceId": null }
+      ],
+      "sourceId": "s9"
+    },
+    {
+      "category": "WATER_LEAKAGE",
+      "authority": "Hyderabad Metropolitan Water Supply and Sewerage Board (HMWSSB)",
+      "wing": null,
+      "complaintChannels": [
+        { "type": "phone", "value": "155313", "sourceId": "s9" },
+        {
+          "type": "phone",
+          "value": "040-23442844 / 040-23433933",
+          "sourceId": "s9"
+        },
+        {
+          "type": "web",
+          "value": "https://www.hyderabadwater.gov.in",
+          "sourceId": "s33"
+        },
+        { "type": "email", "value": "mdhmwssb@gmail.com", "sourceId": "s9" },
+        { "type": "whatsapp", "value": null, "sourceId": null },
+        { "type": "app", "value": null, "sourceId": null }
+      ],
+      "sourceId": "s9"
+    },
+    {
+      "category": "FLOODING",
+      "authority": "Hyderabad Disaster Response and Asset Protection Agency (HYDRAA) across GHMC, CMC, and MMC",
+      "wing": "Disaster Management Wing (DRF)",
+      "complaintChannels": [
+        {
+          "type": "phone",
+          "value": "1070 (24/7 Toll-Free Civic Emergency Helpline)",
+          "sourceId": "s11"
+        },
+        {
+          "type": "phone",
+          "value": "9000113667 / 8712406901 (HYDRAA Control Room)",
+          "sourceId": "s11"
+        },
+        {
+          "type": "web",
+          "value": "https://hydraa.telangana.gov.in/",
+          "sourceId": "s11"
+        }
+      ],
+      "sourceId": "s11"
+    },
+    {
+      "category": "STREETLIGHT",
+      "authority": null,
+      "wing": null,
+      "complaintChannels": [],
+      "sourceId": null
+    },
+    {
+      "category": "TRAFFIC_SIGNAL",
+      "authority": "GHMC (funded for operation and maintenance of 404+ signals across three police commissionerates) and Traffic Police (Hyderabad Traffic Police citizen complaint channels verified; Cyberabad and Malkajgiri/Rachakonda channels unverified)",
+      "wing": null,
+      "complaintChannels": [
+        {
+          "type": "phone",
+          "value": "9010203626 (Hyderabad Traffic Police Helpline)",
+          "sourceId": "s15"
+        },
+        {
+          "type": "whatsapp",
+          "value": "9010203626 (Hyderabad Traffic Police Citizen Complaint WhatsApp)",
+          "sourceId": "s15"
+        },
+        {
+          "type": "web",
+          "value": "https://echallan.tspolice.gov.in/htp/",
+          "sourceId": "s30"
+        }
+      ],
+      "sourceId": "s25"
+    },
+    {
+      "category": "STRAY_ANIMALS",
+      "authority": "Greater Hyderabad Municipal Corporation (GHMC) (verified from pre-trifurcation Aug 2024 source for dog-bite complaints; post-Feb 2026 CMC/MMC animal control channels unverified)",
+      "wing": null,
+      "complaintChannels": [
+        {
+          "type": "phone",
+          "value": "040-21111111 (GHMC helpline)",
+          "sourceId": "s26"
+        },
+        {
+          "type": "phone",
+          "value": "040-23225397 (GHMC contact support)",
+          "sourceId": "s26"
+        }
+      ],
+      "sourceId": "s26"
+    },
+    {
+      "category": "ENCROACHMENT",
+      "authority": "HYDRAA (lakes, parks, playgrounds, open spaces, and government lands across GHMC, CMC, and MMC; municipal footpath/road encroachment channels unverified)",
+      "wing": "Asset Protection Wing",
+      "complaintChannels": [
+        {
+          "type": "phone",
+          "value": "1070 (HYDRAA Toll-Free Helpline)",
+          "sourceId": "s11"
+        },
+        {
+          "type": "phone",
+          "value": "9000113667 / 8712406901 (HYDRAA Control Room)",
+          "sourceId": "s11"
+        },
+        {
+          "type": "web",
+          "value": "https://hydraa.telangana.gov.in/",
+          "sourceId": "s11"
+        }
+      ],
+      "sourceId": "s11"
+    },
+    {
+      "category": "BUILDING",
+      "authority": "Respective Municipal Corporation (GHMC, CMC, or MMC) via BuildNow; HYDRAA also enforces against unauthorized encroachments on lakes and open spaces",
+      "wing": "Town Planning Wing",
+      "complaintChannels": [
+        {
+          "type": "web",
+          "value": "https://buildnow.telangana.gov.in/",
+          "sourceId": "s14"
+        },
+        {
+          "type": "app",
+          "value": "My CURE (formerly MyGHMC)",
+          "sourceId": "s22"
+        },
+        {
+          "type": "web",
+          "value": "https://cmc.telangana.gov.in/",
+          "sourceId": "s4"
+        },
+        {
+          "type": "web",
+          "value": "https://www.ghmc.gov.in/",
+          "sourceId": "s8"
+        },
+        {
+          "type": "web",
+          "value": "https://mmc.telangana.gov.in/",
+          "sourceId": "s7"
+        }
+      ],
+      "sourceId": "s5"
+    },
+    {
+      "category": "OTHER",
+      "authority": "Respective Municipal Corporation (GHMC, CMC, or MMC), with CURE Appellate Authority for statutory appeals",
+      "wing": null,
+      "complaintChannels": [
+        {
+          "type": "app",
+          "value": "My CURE (formerly MyGHMC)",
+          "sourceId": "s23"
+        },
+        {
+          "type": "web",
+          "value": "https://cmc.telangana.gov.in/",
+          "sourceId": "s4"
+        },
+        {
+          "type": "web",
+          "value": "https://www.ghmc.gov.in/",
+          "sourceId": "s8"
+        },
+        {
+          "type": "web",
+          "value": "https://mmc.telangana.gov.in/",
+          "sourceId": "s7"
+        }
+      ],
+      "sourceId": "s23"
+    }
+  ],
+  "designations": [
+    {
+      "title": "Special Officer",
+      "role": "Appointed by the Government of Telangana (Jayesh Ranjan, Special Chief Secretary, MA&UD) to administer GHMC, CMC, and MMC after the previous council term ended on February 10, 2026 until new councils are elected.",
+      "sourceId": "s27"
+    },
+    {
+      "title": "Commissioner",
+      "role": "Chief executive head of each municipal corporation (GHMC, CMC, MMC), responsible for overall civic administration and final executive escalation.",
+      "sourceId": "s18"
+    },
+    {
+      "title": "Additional Commissioner",
+      "role": "Senior head-office official overseeing functional wings including Health, SWM-HIMWS & Sanitation, Administration, Finance, Revenue, Legal, Sports/Lakes & SNDP, and UCD.",
+      "sourceId": "s5"
+    },
+    {
+      "title": "Zonal Commissioner",
+      "role": "Officer of Additional Commissioner rank heading a Zone (6 in GHMC, 3 in CMC, 3 in MMC), supervising circle operations and zone-level administration.",
+      "sourceId": "s18"
+    },
+    {
+      "title": "Deputy Commissioner",
+      "role": "Administrative head of a Circle (Deputy Municipal Commissioner; 60 circles across CURE), managing circle-level civic service delivery and public grievance disposal.",
+      "sourceId": "s18"
+    },
+    {
+      "title": "Assistant Municipal Commissioner",
+      "role": "Circle-level officer assisting the Deputy Commissioner in field supervision and circle administration.",
+      "sourceId": "s5"
+    },
+    {
+      "title": "Additional Chief City Planner",
+      "role": "Senior Town Planning official issuing building permit orders on behalf of the Municipal Commissioner.",
+      "sourceId": "s16"
+    },
+    {
+      "title": "Sanitary Supervisor / Sanitary Field Assistant (SFA) and Sanitary Resource Person",
+      "role": "Field sanitation personnel overseeing solid waste collection and sanitation operations at circle/ward level.",
+      "sourceId": "s17"
+    },
+    {
+      "title": "Bill Collector",
+      "role": "Field revenue official operating handheld devices integrated with central servers to collect property tax and assist taxpayers.",
+      "sourceId": "s6"
+    },
+    {
+      "title": "Commissioner, HYDRAA",
+      "role": "Head of HYDRAA (rank of Secretary to Government) supervising disaster management, DRF flood rescue, and asset protection units across GHMC, CMC, and MMC.",
+      "sourceId": "s12"
+    },
+    {
+      "title": "Managing Director, HMWSSB",
+      "role": "Executive head of the Hyderabad Metropolitan Water Supply and Sewerage Board overseeing drinking water supply and sewerage operations.",
+      "sourceId": "s9"
+    },
+    {
+      "title": "CURE Appellate Authority",
+      "role": "Statutory appellate forum under the Core Urban Region (Integrated Governance) Act, 2026 hearing appeals against orders passed by Municipal Commissioners.",
+      "sourceId": "s20"
+    },
+    {
+      "title": "Mayor / Deputy Mayor",
+      "role": "Elected civic heads listed in corporation contact directories; vacant/unconstituted following the expiry of the previous GHMC council term on February 10, 2026 pending elections.",
+      "sourceId": "s5"
+    }
+  ]
+}

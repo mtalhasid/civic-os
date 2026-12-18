@@ -5,12 +5,6 @@ import { MapContainer, TileLayer, useMap, GeoJSON, Marker, Popup } from "react-l
 import L from "leaflet";
 import { Maximize2, X } from "lucide-react";
 
-if (typeof window !== "undefined") {
-  (window as any).L = L;
-  require("leaflet.heat");
-}
-
-
 export type MapReport = {
   id: string;
   title: string;
@@ -23,41 +17,6 @@ export type MapReport = {
 
 export type WardCountMap = Record<string, { unresolvedCount: number; totalCount: number }>;
 
-
-function HeatmapLayer({ points }: { points: [number, number, number][] }) {
-  const map = useMap();
-
-  useEffect(() => {
-    if (!map || !points.length) return;
-    
-    if (!(L as any).heatLayer) {
-      console.warn("leaflet.heat not yet available");
-      return;
-    }
-
-    const heat = (L as any).heatLayer(points, {
-      radius: 35,
-      blur: 20,
-      max: 2,
-      gradient: {
-        0.2: "#3b82f6", 
-        0.4: "#10b981", 
-        0.6: "#eab308", 
-        0.8: "#f97316", 
-        1.0: "#ef4444", 
-      },
-    });
-
-    heat.addTo(map);
-    return () => {
-      if (map && heat) {
-        map.removeLayer(heat);
-      }
-    };
-  }, [map, points]);
-
-  return null;
-}
 
 function getCategoryColor(category: string) {
   const cat = category.toUpperCase();
@@ -82,7 +41,6 @@ function getCategoryLabel(category: string) {
 
 const createPinIcon = (category: string) => {
   const bg = getCategoryColor(category);
-  const label = getCategoryLabel(category);
   const size = 16;
 
   return L.divIcon({
@@ -123,7 +81,7 @@ export default function DashboardMapClient({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [geoData, setGeoData] = useState<any>(null);
-  const [view, setView] = useState<"heat" | "pins" | "zones">("zones");
+  const [view, setView] = useState<"pins" | "zones">("zones");
 
   useEffect(() => {
     const handleFullscreenChange = () => setIsFullScreen(!!document.fullscreenElement);
@@ -151,10 +109,6 @@ export default function DashboardMapClient({
       .then(data => setGeoData(data))
       .catch(err => console.error("Failed to load geojson:", err));
   }, []);
-
-  const heatPoints = useMemo<[number, number, number][]>(() => {
-    return (reports || []).map((r) => [r.latitude, r.longitude, 1]);
-  }, [reports]);
 
   
   const getStatsForWard = (wardNameFromGeo: string) => {
@@ -187,18 +141,24 @@ export default function DashboardMapClient({
     }
   };
 
+  const maxUnresolved = useMemo(() => {
+    return Object.values(wardCounts).reduce(
+      (max, w) => Math.max(max, w.unresolvedCount),
+      0
+    );
+  }, [wardCounts]);
+
   const wardStyle = (feature: any) => {
     const wardName = feature.properties?.name || feature.properties?.ward_name;
     const stats = getStatsForWard(wardName);
     const count = stats?.unresolvedCount || 0;
-    
-    let color = "#f8fafc"; 
+    const ratio = maxUnresolved > 0 ? count / maxUnresolved : 0;
+
+    let color = "#f1f5f9";
     let stroke = "#cbd5e1";
     let fillOpacity = 0.6;
-    if (count > 15) { color = "#991b1b"; stroke = "#7f1d1d"; fillOpacity = 0.8; }
-    else if (count > 10) { color = "#dc2626"; stroke = "#b91c1c"; fillOpacity = 0.8; }
-    else if (count > 5) { color = "#ea580c"; stroke = "#c2410c"; fillOpacity = 0.8; }
-    else if (count > 2) { color = "#f59e0b"; stroke = "#b45309"; fillOpacity = 0.8; }
+    if (count > 0 && ratio >= 0.6) { color = "#dc2626"; stroke = "#b91c1c"; fillOpacity = 0.8; }
+    else if (count > 0 && ratio >= 0.3) { color = "#f97316"; stroke = "#ea580c"; fillOpacity = 0.8; }
     else if (count > 0) { color = "#22c55e"; stroke = "#16a34a"; fillOpacity = 0.8; }
 
     return {
@@ -206,7 +166,7 @@ export default function DashboardMapClient({
       weight: 2,
       opacity: 1,
       color: stroke,
-      fillOpacity: fillOpacity, 
+      fillOpacity: fillOpacity,
     };
   };
 
@@ -220,7 +180,6 @@ export default function DashboardMapClient({
       <div className="absolute top-3 lg:top-6 left-1/2 -translate-x-1/2 z-[400] flex flex-col gap-3 max-w-[calc(100%-1.5rem)]">
         <div className="bg-white border-2 border-gray-200 rounded-md p-1  flex gap-1">
           {[
-            { id: "heat", label: "Heatmap", short: "H" },
             { id: "pins", label: "Pins", short: "P" },
             { id: "zones", label: "Zones", short: "Z" }
           ].map(opt => (
@@ -272,8 +231,6 @@ export default function DashboardMapClient({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-
-        {view === "heat" && <HeatmapLayer points={heatPoints} />}
 
         {view === "pins" && (reports || []).map(r => (
           <Marker 

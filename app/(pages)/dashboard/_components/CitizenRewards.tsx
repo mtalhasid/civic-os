@@ -281,7 +281,7 @@ export default function CitizenRewards() {
             <Trophy className="h-5 w-5 text-amber-500" />
           </div>
           <p className="mt-3 text-3xl font-bold tabular-nums text-[var(--text-primary)]">
-            {data.profile.rank ? `#${data.profile.rank}` : "—"}
+            {data.profile.rank ? `#${data.profile.rank}` : "-"}
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Citizen ranking

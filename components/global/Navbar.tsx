@@ -12,6 +12,7 @@ import {
   Moon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
+import { signOut } from "next-auth/react";
 import QRCodeLib from "qrcode";
 import { useUIStore } from "@/app/_store/ui";
 
@@ -162,6 +163,20 @@ export default function Navbar({ user }: NavbarProps) {
 
           {/* Actions */}
           <div className="flex shrink-0 items-center gap-2">
+            {user?.role === "AUTHORITY" && user.name && (
+              <div className="hidden items-center gap-2 rounded-xl border border-primary/30 bg-[var(--surface-tint)] px-3 py-2 sm:flex">
+                <span className="max-w-[10rem] truncate text-xs font-semibold text-[var(--text-primary)]">
+                  Acting as {user.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => signOut({ callbackUrl: "/authorities" })}
+                  className="text-xs font-bold text-primary transition-colors hover:text-primary/80"
+                >
+                  Switch
+                </button>
+              </div>
+            )}
             {/* Mobile search */}
             <button
               type="button"

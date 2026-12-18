@@ -2,8 +2,9 @@
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
-import { requireServerSession } from "@/lib/authServer";
+import { requireServerSession } from "@/lib/auth/server";
 import { awardConfirmedReportReward } from "@/lib/rewards";
+import { reopenDueAt } from "@/lib/reports/slaConfig";
 
 export async function POST(
   req: Request,
@@ -99,6 +100,7 @@ export async function POST(
         data: {
           status: newStatus,
           citizenVerified: verified,
+          dueAt: verified ? undefined : reopenDueAt(new Date()),
           updatedAt: new Date(),
         },
       });

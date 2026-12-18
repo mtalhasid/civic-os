@@ -7,14 +7,15 @@
  */
 
 import { NextRequest } from "next/server";
-import { requireServerSession } from "@/lib/authServer";
+import { requireServerSession } from "@/lib/auth/server";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, recordPipelineRun } from "@/ml/pipeline/run";
 import { runPipelineStreaming } from "@/ml/pipeline/run-streaming";
 import { uploadImage } from "@/ml/pipeline/storage";
 import { extractGpsFromExif } from "@/ml/pipeline/exif";
 import { notifyOnReportCreatedAsync } from "@/lib/notifications/notifyOnReportCreated";
-import { findMlaRecordByConstituency } from "@/lib/mlaStats";
+import { findMlaRecordByConstituency } from "@/lib/stats/mlaStats";
+import { assignReport } from "@/lib/routing/assignReport";
 
 export const maxDuration = 60;
 
@@ -280,6 +281,17 @@ export async function POST(req: NextRequest) {
             locationData?.constituency?.acName
           );
 
+          const assignment = await assignReport({
+            category: reportData.category,
+            severity: reportData.severity,
+            latitude,
+            longitude,
+            constituencyName: locationData?.constituency?.acName ?? null,
+          });
+
+          const publishedAt = new Date();
+          const resolvedMlaName = dbMla?.name ?? mlaData?.name ?? null;
+
           const report = await prisma.report.create({
             data: {
               title: reportData.title,
@@ -292,7 +304,13 @@ export async function POST(req: NextRequest) {
               assignedMlaId: dbMla?.id ?? null,
               constituencyName:
                 dbMla?.constituency ?? locationData?.constituency?.acName,
-              mlaName: dbMla?.name ?? mlaData?.name,
+              mlaName: resolvedMlaName,
+              assignedAuthorityId: assignment?.authority.id ?? null,
+              dueAt: assignment?.dueAt ?? null,
+              assignedWing: assignment?.wing ?? null,
+              assignedZone: assignment?.zone ?? null,
+              routingConfidence: assignment?.routingConfidence ?? null,
+              mlaInformedAt: resolvedMlaName ? publishedAt : null,
               latitude,
               longitude,
               locationSource: locationSource as any,
@@ -338,6 +356,47 @@ export async function POST(req: NextRequest) {
               note: `Reported via ML pipeline: ${reportData.category}`,
             },
           });
+
+          if (resolvedMlaName) {
+            await prisma.issueTimeline.create({
+              data: {
+                issueId: report.id,
+                actorId: null,
+                actorName: "CivicOS",
+                actorRole: "SYSTEM",
+                action: "MLA_INFORMED",
+                note: `MLA ${resolvedMlaName} informed${
+                  report.constituencyName
+                    ? ` for ${report.constituencyName}`
+                    : ""
+                }.`,
+              },
+            });
+          }
+
+          controller.enqueue(
+            encoder.encode(
+              JSON.stringify({
+                step: "assign",
+                status: "done",
+                message: "Department assigned",
+                detail: assignment?.authority.name ?? "No authority seeded",
+                ms: Date.now() - dbStart,
+              }) + "\n"
+            )
+          );
+
+          controller.enqueue(
+            encoder.encode(
+              JSON.stringify({
+                step: "mla",
+                status: "done",
+                message: "MLA informed",
+                detail: resolvedMlaName ?? "No MLA mapped",
+                ms: Date.now() - dbStart,
+              }) + "\n"
+            )
+          );
 
           await recordPipelineRun(userId, true, report.id);
           pipelineRecorded = true;

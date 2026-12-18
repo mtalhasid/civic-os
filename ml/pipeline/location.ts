@@ -75,6 +75,24 @@ function loadTelanganaConstituencies(): ConstituencyCollection {
   return telangana!;
 }
 
+export function matchConstituency(lat: number, lng: number) {
+  const pt = point([lng, lat]);
+  const constituencies = loadTelanganaConstituencies();
+  const matched = constituencies.features.find((constituency) =>
+    booleanPointInPolygon(
+      pt,
+      constituency as Feature<Polygon | MultiPolygon>
+    )
+  );
+  if (!matched) return undefined;
+  return {
+    acId: matched.properties.AC_ID,
+    acNo: matched.properties.ac_no,
+    acName: matched.properties.ac_name,
+    districtName: matched.properties.dist_name,
+  };
+}
+
 export function validateLocation(
   lat: number,
   lng: number,
@@ -100,13 +118,7 @@ export function validateLocation(
   const wardNo = wardNameMatch ? parseInt(wardNameMatch[1], 10) : 0;
   const wardName = wardNameMatch ? wardNameMatch[2] : matchedWard.properties.name;
 
-  const constituencies = loadTelanganaConstituencies();
-  const matchedConstituency = constituencies.features.find((constituency) =>
-    booleanPointInPolygon(
-      pt,
-      constituency as Feature<Polygon | MultiPolygon>
-    )
-  );
+  const matchedConstituency = matchConstituency(lat, lng);
 
   return {
     isValid: true,
@@ -114,14 +126,7 @@ export function validateLocation(
       wardNo,
       wardName,
     },
-    constituency: matchedConstituency
-      ? {
-          acId: matchedConstituency.properties.AC_ID,
-          acNo: matchedConstituency.properties.ac_no,
-          acName: matchedConstituency.properties.ac_name,
-          districtName: matchedConstituency.properties.dist_name,
-        }
-      : undefined,
+    constituency: matchedConstituency,
     locationSource: source,
     accuracyMeters,
   };

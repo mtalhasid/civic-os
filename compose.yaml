@@ -1,0 +1,15 @@
+services:
+  adminer:
+    image: adminer:latest
+    container_name: adminer
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  psql:
+    image: postgres:16
+    profiles:
+      - cli
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+    command: ["psql", "${DATABASE_URL}"]

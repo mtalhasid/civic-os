@@ -1,4 +1,4 @@
-import { requireServerSession } from "@/lib/authServer";
+import { requireServerSession } from "@/lib/auth/server";
 import AppSidebar from "@/components/global/AppSidebar";
 
 export default async function SidebarServer() {

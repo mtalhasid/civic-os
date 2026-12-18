@@ -1,4 +1,4 @@
-import { requireServerSession } from "@/lib/authServer";
+import { requireServerSession } from "@/lib/auth/server";
 import Navbar from "@/components/global/Navbar";
 
 export default async function NavbarServer() {

@@ -1,0 +1,19 @@
+-- AlterEnum
+ALTER TYPE "TimelineAction" ADD VALUE 'MLA_INFORMED';
+ALTER TYPE "TimelineAction" ADD VALUE 'MLA_NOTIFIED';
+ALTER TYPE "TimelineAction" ADD VALUE 'MLA_ACKNOWLEDGED';
+ALTER TYPE "TimelineAction" ADD VALUE 'MLA_FORWARDED';
+ALTER TYPE "TimelineAction" ADD VALUE 'MLA_FOLLOWED_UP';
+
+-- AlterTable
+ALTER TABLE "Report" ADD COLUMN     "dueAt" TIMESTAMP(3),
+ADD COLUMN     "mlaAcknowledgedAt" TIMESTAMP(3),
+ADD COLUMN     "mlaDueAt" TIMESTAMP(3),
+ADD COLUMN     "mlaInformedAt" TIMESTAMP(3);
+
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN     "authorityCodeHash" TEXT,
+ADD COLUMN     "mlaId" TEXT;
+
+-- AddForeignKey
+ALTER TABLE "User" ADD CONSTRAINT "User_mlaId_fkey" FOREIGN KEY ("mlaId") REFERENCES "Mla"("id") ON DELETE SET NULL ON UPDATE CASCADE;

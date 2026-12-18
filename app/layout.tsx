@@ -2,11 +2,11 @@
 import type { Metadata } from "next";
 import { Arvo, Geist } from "next/font/google";
 import AuthProvider from "@/components/auth/AuthProvider";
+import CivicAssistant from "@/components/global/CivicAssistant";
 import { QueryProvider } from "./providers";
 import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
 import ThemeProvider from "@/components/theme/ThemeProvider";
-import CivicAssistant from "@/components/global/CivicAssistant";
 import "./globals.css";
 
 const geist = Geist({

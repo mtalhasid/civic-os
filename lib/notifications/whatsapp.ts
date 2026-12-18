@@ -1,5 +1,5 @@
 import { getSubscribersForArea } from "./areaSubscribers";
-import { getAppBaseUrl } from "@/lib/appUrl";
+import { getAppBaseUrl } from "@/lib/config/appUrl";
 
 export type WhatsAppNotifyResult = {
   sent: number;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
-import { requireServerSession } from "@/lib/authServer";
+import { requireServerSession } from "@/lib/auth/server";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,7 +12,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const report = await prisma.report.findUnique({
     where: { id },
     include: {
-      createdBy: { select: { id: true, name: true, role: true } },
+      createdBy: { select: { id: true, name: true, role: true, photoUrl: true } },
+      assignedMla: { select: { id: true, name: true, photoUrl: true, constituency: true, party: true } },
+      assignedAuthority: { select: { id: true, name: true, authorityBody: true, photoUrl: true } },
       images: true,
       timeline: {
         orderBy: { createdAt: "asc" },
@@ -20,7 +22,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
       comments: {
         orderBy: { createdAt: "asc" },
         include: {
-          user: { select: { id: true, name: true, role: true } },
+          user: { select: { id: true, name: true, role: true, photoUrl: true } },
         },
       },
     },

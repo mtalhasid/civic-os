@@ -1,18 +1,9 @@
 import { NextResponse } from "next/server";
+import type { Prisma, ReportStatus } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { requireServerSession } from "@/lib/authServer";
-
-
-const VALID_TRANSITIONS: Record<string, string[]> = {
-  REPORTED: ["ASSIGNED", "REJECTED"],
-  ASSIGNED: ["IN_PROGRESS", "RESOLVED_PENDING_VERIFICATION", "REJECTED"],
-  IN_PROGRESS: ["RESOLVED_PENDING_VERIFICATION", "REJECTED"],
-  RESOLVED_PENDING_VERIFICATION: [], 
-  CONFIRMED_FIXED: [],
-  REOPENED: ["IN_PROGRESS", "REJECTED"],
-  REJECTED: [],
-};
+import { requireServerSession } from "@/lib/auth/server";
+import { getAllowedActions } from "@/lib/reports/permissions";
 
 export async function PATCH(
   req: Request,
@@ -23,12 +14,12 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const user = session.user as any;
+  const user = session.user;
 
   
   const dbUser = await prisma.user.findUnique({
     where: { id: user.id },
-    select: { id: true },
+    select: { id: true, role: true, authorityBody: true, mlaId: true },
   });
   const validActorId = dbUser ? user.id : null;
 
@@ -42,7 +33,7 @@ export async function PATCH(
 
   const { id } = await params;
   const body = await req.json();
-  const { status: newStatus, note, fixPhotoUrl, rejectionReason } = body;
+  const { status: newStatus, note, fixPhotoUrl, rejectionReason, workPhotoUrls } = body;
 
   if (!newStatus) {
     return NextResponse.json({ error: "Status is required" }, { status: 400 });
@@ -54,8 +45,23 @@ export async function PATCH(
     return NextResponse.json({ error: "Issue not found" }, { status: 404 });
   }
 
+  if (dbUser?.authorityBody === "MLA") {
+    return NextResponse.json(
+      { error: "MLAs cannot change report status" },
+      { status: 403 }
+    );
+  }
+
+  const allowedActions = getAllowedActions(dbUser, issue);
+  if (!allowedActions.canUpdateStatus) {
+    return NextResponse.json(
+      { error: "You are not assigned to this report" },
+      { status: 403 }
+    );
+  }
+
   
-  const allowed = VALID_TRANSITIONS[issue.status] ?? [];
+  const allowed = allowedActions.statusTransitions;
   if (!allowed.includes(newStatus)) {
     return NextResponse.json(
       { error: `Cannot transition from ${issue.status} to ${newStatus}` },
@@ -79,8 +85,17 @@ export async function PATCH(
     );
   }
 
+  const photoUrls = Array.isArray(workPhotoUrls)
+    ? workPhotoUrls
+        .filter((u: unknown) => typeof u === "string" && u.startsWith("data:image/"))
+        .slice(0, 4)
+    : [];
+
   
-  const updateData: any = { status: newStatus, updatedAt: new Date() };
+  const updateData: Prisma.ReportUncheckedUpdateInput = {
+    status: newStatus as ReportStatus,
+    updatedAt: new Date(),
+  };
 
   if (newStatus === "RESOLVED_PENDING_VERIFICATION") {
     updateData.fixPhotoUrl = fixPhotoUrl;
@@ -101,6 +116,17 @@ export async function PATCH(
       where: { id },
       data: updateData,
     }),
+    ...(photoUrls.length > 0
+      ? [
+          prisma.reportImage.createMany({
+            data: photoUrls.map((url: string) => ({
+              reportId: id,
+              url,
+              isMain: false,
+            })),
+          }),
+        ]
+      : []),
     prisma.issueTimeline.create({
       data: {
         issueId: id,
@@ -117,7 +143,7 @@ export async function PATCH(
               }`
             : `Status changed to ${newStatus.replace(/_/g, " ")}.${
                 note ? " Note: " + note : ""
-              }`,
+              }${photoUrls.length > 0 ? ` ${photoUrls.length} work photo(s) attached.` : ""}`,
       },
     }),
   ]);

@@ -6,11 +6,11 @@
 @tailwind utilities;
 
 /* ============================================
-   CIVICOS — BRIGHT GREEN SAAS DESIGN SYSTEM
+   CIVICOS - BRIGHT GREEN SAAS DESIGN SYSTEM
    ============================================ */
 
 :root {
-    /* Primary — Bright Green */
+    /* Primary - Bright Green */
     --primary: #22c55e;
     --primary-hover: #16a34a;
     --primary-light: #f0fdf4;
@@ -21,7 +21,7 @@
     --primary-mint: #dcfce7;
     --primary-subtle: #86efac;
 
-    /* Secondary — Fresh Green */
+    /* Secondary - Fresh Green */
     --accent: #16a34a;
     --accent-light: #dcfce7;
 
@@ -90,7 +90,7 @@
 }
 
 /* ============================================
-   DARK THEME — GREEN ACCENTS
+   DARK THEME - GREEN ACCENTS
    ============================================ */
 
 .dark {

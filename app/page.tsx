@@ -472,7 +472,7 @@ export default function Home() {
               transition={{ delay: 0.55, duration: 0.7 }}
               style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginBottom: 70 }}>
               {[
-                { icon: MapPin, text: "Live Heatmap" },
+                { icon: MapPin, text: "Live Issue Map" },
                 { icon: BarChart2, text: "MLA Scorecards" },
                 { icon: Shield, text: "Issue Tracking" },
                 { icon: TrendingUp, text: "Leaderboards" },

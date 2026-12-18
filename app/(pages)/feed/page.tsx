@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { requireServerSession } from "@/lib/authServer";
-import { REPORT_CATEGORIES } from "@/lib/reportCategories";
+import { requireServerSession } from "@/lib/auth/server";
+import { REPORT_CATEGORIES } from "@/lib/reports/categories";
 import FeedCard from "@/app/(pages)/dashboard/_components/FeedCard";
 import ReportsGlobalMapClient from "@/app/(pages)/reports/_components/ReportsGlobalMapClient";
 import { PageShell } from "@/components/global/AppSidebar";

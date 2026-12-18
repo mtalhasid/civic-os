@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 
-import { isProtectedRoute } from "@/lib/protectedRoutes";
+import { isProtectedRoute } from "@/lib/auth/protectedRoutes";
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

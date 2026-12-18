@@ -6,6 +6,7 @@ declare module "next-auth" {
       id: string;
       role: "CITIZEN" | "AUTHORITY";
       authorityBody?: string | null;
+      mlaId?: string | null;
     } & DefaultSession["user"];
   }
 }
@@ -15,6 +16,7 @@ declare module "next-auth/jwt" {
     id?: string;
     role?: "CITIZEN" | "AUTHORITY";
     authorityBody?: string | null;
+    mlaId?: string | null;
   }
 }
 

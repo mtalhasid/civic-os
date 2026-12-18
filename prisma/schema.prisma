@@ -16,7 +16,11 @@ model User {
   passwordHash    String?
   role            UserRole        @default(CITIZEN)
   authorityCode   String?
+  authorityCodeHash String?
   authorityBody   String?
+  photoUrl        String?
+  mlaId           String?
+  mla             Mla?           @relation(fields: [mlaId], references: [id])
   civicPoints     Int             @default(0)
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
@@ -54,6 +58,7 @@ model Mla {
   ward          Ward?       @relation(fields: [wardId], references: [id])
   mlaReviews    MlaReview[]
   reports       Report[]
+  authorityUsers User[]
 }
 
 model Report {
@@ -78,6 +83,13 @@ model Report {
   upvoteCount         Int             @default(0)
   escalated           Boolean         @default(false)
   escalatedAt         DateTime?
+  dueAt               DateTime?
+  mlaInformedAt       DateTime?
+  mlaDueAt            DateTime?
+  mlaAcknowledgedAt   DateTime?
+  assignedWing        String?
+  assignedZone        String?
+  routingConfidence   String?
   citizenVerified     Boolean?
   severity            Severity?
   tags                String[]        @default([])
@@ -258,6 +270,13 @@ enum TimelineAction {
   CITIZEN_REOPENED
   REJECTED
   ESCALATED
+  MLA_INFORMED
+  MLA_NOTIFIED
+  MLA_ACKNOWLEDGED
+  MLA_FORWARDED
+  MLA_FOLLOWED_UP
+  DEPARTMENT_NOTE
+  REJECTION_DISPUTED
 }
 
 enum LocationSource {

@@ -22,6 +22,19 @@ npx tsx scripts/test/test-vision.ts <image-path>
 npx tsx scripts/test/test-ml-upload.ts <image-path>
 ```
 
+## Demo Scripts
+
+The [`demo/`](./demo/) folder contains scenario simulators:
+
+- **try-routing.ts** - `npm run try:routing -- <lat> <lng> <category>` routes a point through assignReport
+- **try-escalation.ts** - `npm run try:escalation` walks a report through overdue, escalation, acknowledgment, reopen and dispute
+
+## Validation Scripts
+
+The [`validate/`](./validate/) folder contains data validation scripts:
+
+- **validate-ghmc.ts** - Validates `lib/data/ghmc-structure.json` against its schema
+
 ## Archived Scripts
 
 The [`archived/`](./archived/) folder contains one-time use scripts that are kept for reference.

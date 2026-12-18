@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireServerSession } from "@/lib/authServer";
+import { requireServerSession } from "@/lib/auth/server";
 import { notifyOnReportCreatedAsync } from "@/lib/notifications/notifyOnReportCreated";
-import { findMlaRecordByConstituency } from "@/lib/mlaStats";
-import { lookupMlaByArea } from "@/public/data/areaToMla";
+import { findMlaRecordByConstituency } from "@/lib/stats/mlaStats";
+import { lookupMlaByArea } from "@/lib/data/areaToMla";
 
 const REPORT_CATEGORY_VALUES = [
   "POTHOLES",

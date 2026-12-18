@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { requireServerSession } from "@/lib/authServer";
+import { requireServerSession } from "@/lib/auth/server";
+import { escalateIfOverdue, UNRESOLVED_STATUSES } from "@/lib/reports/escalation";
+import { assignReport } from "@/lib/routing/assignReport";
 import IssueDetailClient from "@/app/(pages)/reports/_components/IssueDetailClient";
 import { PageShell } from "@/components/global/AppSidebar";
 import { ChevronLeft, FileText } from "lucide-react";
@@ -20,19 +22,73 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
   const session = await requireServerSession();
   const userId = (session?.user as any)?.id ?? null;
 
-  const report = await prisma.report.findUnique({
-    where: { id },
-    include: {
-      createdBy: { select: { id: true, name: true, role: true } },
-      assignedMla: { select: { id: true, name: true, photoUrl: true, constituency: true, party: true } },
-      images: true,
-      timeline: { orderBy: { createdAt: "asc" } },
-      comments: {
-        orderBy: { createdAt: "asc" },
-        include: { user: { select: { id: true, name: true, role: true } } },
-      },
+  const reportInclude = {
+    createdBy: { select: { id: true, name: true, role: true, photoUrl: true } },
+    assignedMla: { select: { id: true, name: true, photoUrl: true, constituency: true, party: true } },
+    assignedAuthority: { select: { id: true, name: true, authorityBody: true, photoUrl: true } },
+    images: true,
+    timeline: { orderBy: { createdAt: "asc" as const } },
+    comments: {
+      orderBy: { createdAt: "asc" as const },
+      include: { user: { select: { id: true, name: true, role: true, photoUrl: true } } },
     },
+  };
+
+  let report = await prisma.report.findUnique({
+    where: { id },
+    include: reportInclude,
   });
+
+  let dirty = false;
+
+  if (report && (await escalateIfOverdue(report))) {
+    dirty = true;
+  }
+
+  if (
+    report &&
+    !report.assignedAuthorityId &&
+    UNRESOLVED_STATUSES.includes(report.status as never)
+  ) {
+    const assignment = await assignReport({
+      category: report.category,
+      severity: report.severity,
+      latitude: report.latitude,
+      longitude: report.longitude,
+      constituencyName: report.constituencyName,
+    });
+    if (assignment) {
+      await prisma.report.update({
+        where: { id },
+        data: {
+          assignedAuthorityId: assignment.authority.id,
+          dueAt: report.dueAt ?? assignment.dueAt,
+          assignedWing: assignment.wing,
+          assignedZone: assignment.zone,
+          routingConfidence: assignment.routingConfidence,
+          updatedAt: new Date(),
+        },
+      });
+      await prisma.issueTimeline.create({
+        data: {
+          issueId: id,
+          actorId: null,
+          actorName: "CivicOS",
+          actorRole: "SYSTEM",
+          action: "ASSIGNED",
+          note: `Routed to ${assignment.authority.name}.`,
+        },
+      });
+      dirty = true;
+    }
+  }
+
+  if (report && dirty) {
+    report = await prisma.report.findUnique({
+      where: { id },
+      include: reportInclude,
+    });
+  }
 
   if (!report) {
     return (
@@ -65,6 +121,10 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
     createdAt: report.createdAt.toISOString(),
     updatedAt: report.updatedAt.toISOString(),
     escalatedAt: report.escalatedAt?.toISOString() ?? null,
+    dueAt: report.dueAt?.toISOString() ?? null,
+    mlaInformedAt: report.mlaInformedAt?.toISOString() ?? null,
+    mlaDueAt: report.mlaDueAt?.toISOString() ?? null,
+    mlaAcknowledgedAt: report.mlaAcknowledgedAt?.toISOString() ?? null,
     images: report.images.map((img: any) => ({ ...img, createdAt: img.createdAt.toISOString() })),
     timeline: report.timeline.map((t: any) => ({ ...t, createdAt: t.createdAt.toISOString() })),
     comments: report.comments.map((c: any) => ({ ...c, createdAt: c.createdAt.toISOString() })),

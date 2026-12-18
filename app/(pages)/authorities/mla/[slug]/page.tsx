@@ -2,10 +2,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { getMlaBySlug } from "@/lib/mlaStats";
+import { getMlaBySlug } from "@/lib/stats/mlaStats";
 import MlaProfileClient from "@/app/(pages)/authorities/_components/MlaProfileClient";
 import { PageShell } from "@/components/global/AppSidebar";
-import { getStatusStyle } from "@/lib/styleHelpers";
+import { getStatusStyle } from "@/lib/ui/styleHelpers";
 import {
   ChevronLeft, MapPin, ArrowUpRight, TrendingUp, Activity,
   Zap, AlertCircle, FileText, CheckCircle2,
