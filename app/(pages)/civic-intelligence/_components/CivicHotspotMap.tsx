@@ -3,8 +3,8 @@
 
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import { HeatLayer } from "leaflet.heat";
 import "leaflet/dist/leaflet.css";
-import "leaflet.heat";
 
 type MapReport = {
   id: string;
@@ -71,7 +71,8 @@ export default function CivicHotspotMap({
     });
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
     }).addTo(map);
 
@@ -108,25 +109,27 @@ export default function CivicHotspotMap({
       heatRef.current = null;
     }
 
-    const heatPoints = reports.map((report) => [
-      report.latitude,
-      report.longitude,
-      report.severity === "CRITICAL" ? 1 : report.severity === "HIGH" ? 0.8 : 0.5,
-    ] as [number, number, number]);
+    const heatPoints = reports.map(
+      (report) =>
+        [
+          report.latitude,
+          report.longitude,
+          report.severity === "CRITICAL"
+            ? 1
+            : report.severity === "HIGH"
+              ? 0.8
+              : 0.5,
+        ] as [number, number, number]
+    );
 
     if (heatPoints.length > 0) {
-      const heatLayer = (L as unknown as {
-        heatLayer: (
-          points: [number, number, number][],
-          options: Record<string, unknown>
-        ) => L.Layer;
-      }).heatLayer(heatPoints, {
+      const heatLayer = new HeatLayer(heatPoints, {
         radius: 28,
         blur: 22,
         maxZoom: 16,
         minOpacity: 0.3,
         max: 1,
-      });
+      }) as unknown as L.Layer;
 
       heatLayer.addTo(map);
       heatRef.current = heatLayer;
@@ -195,17 +198,22 @@ export default function CivicHotspotMap({
         </p>
       </div>
 
-      <div ref={mapElement} className="h-[360px] w-full sm:h-[450px] lg:h-[540px]" />
+      <div
+        ref={mapElement}
+        className="h-[360px] w-full sm:h-[450px] lg:h-[540px]"
+      />
 
       <div className="flex flex-wrap items-center gap-4 border-t border-gray-100 bg-white px-4 py-3">
         <div className="flex items-center gap-2 text-xs text-gray-600">
           <span className="h-3 w-3 rounded-full bg-red-500" />
           Critical hotspot
         </div>
+
         <div className="flex items-center gap-2 text-xs text-gray-600">
           <span className="h-3 w-3 rounded-full bg-green-500" />
           Other hotspot
         </div>
+
         <div className="flex items-center gap-2 text-xs text-gray-600">
           <span className="h-3 w-3 rounded-full bg-orange-400 opacity-70" />
           Complaint density
