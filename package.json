@@ -10,6 +10,7 @@
     "seed": "tsx prisma/seed.ts",
     "seed:demo": "tsx prisma/seed-demo-only.ts",
     "seed:add-demo": "tsx prisma/add-demo-report.ts",
+    "seed:demo-reports": "node --conditions=react-server --import tsx prisma/seed-demo-reports.ts",
     "check:reports": "tsx prisma/check-reports.ts",
     "try:routing": "node --conditions=react-server --import tsx scripts/demo/try-routing.ts",
     "try:escalation": "node --conditions=react-server --import tsx scripts/demo/try-escalation.ts"

@@ -23,6 +23,7 @@ import {
   Flag,
   MessageCircle,
   ExternalLink,
+  HardHat,
 } from "lucide-react";
 import SingleMapClient from "@/app/(pages)/reports/_components/SingleMapClient";
 import AuthorityAvatar from "@/components/ui/AuthorityAvatar";
@@ -206,6 +207,9 @@ export default function IssueDetailClient({
 
   const mainImage = report.images.find((x) => x.isMain);
   const mainSrc = mainImage ? mainImage.url : null;
+  const workImages = report.images.filter(
+    (x) => !x.isMain && x.url !== report.fixPhotoUrl
+  );
   const statusConfig = STATUS_CONFIG[report.status] ?? {
     label: report.status,
   };
@@ -350,6 +354,34 @@ export default function IssueDetailClient({
                       </p>
                     </div>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {workImages.length > 0 && (
+              <div className="bg-white dark:bg-gray-900 border border-amber-200 dark:border-amber-900 rounded-md overflow-hidden">
+                <div className="px-5 py-3 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-100 dark:border-amber-900 flex items-center gap-2">
+                  <HardHat size={16} className="text-amber-600 dark:text-amber-400" />
+                  <span className="text-xs font-bold text-amber-700 dark:text-amber-300">
+                    {report.status === "IN_PROGRESS" || report.status === "REOPENED"
+                      ? "Work in Progress — Department Photos"
+                      : "Progress Photos — Department Updates"}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 p-4">
+                  {workImages.map((img) => (
+                    <div
+                      key={img.id}
+                      className="aspect-video rounded overflow-hidden cursor-pointer group"
+                      onClick={() => openLightbox(img.url)}
+                    >
+                      <img
+                        src={img.url}
+                        alt="Department progress photo"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

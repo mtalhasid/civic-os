@@ -1,0 +1,345 @@
+{
+  "project": "Hyderabad Civic-Issue Reporting App Demo",
+  "source_repository": "Wikimedia Commons",
+  "notes": [
+    "All direct_image_url values use Wikimedia Commons' MD5-hashed upload.wikimedia.org paths.",
+    "Verify exact Creative Commons attribution terms on each source_page_url before publishing (e.g., CC BY-SA 3.0 or 4.0).",
+    "Resize/compress large camera originals (some are 12-14 MB) to ~1200px wide JPEG/WebP for faster app loading."
+  ],
+  "core_issues": [
+    {
+      "id": 1,
+      "category": "Large water-filled pothole on an asphalt road",
+      "match_quality": "good",
+      "context": "India",
+      "gap_or_caveat": "Listed under Potholes in India, though metadata does not confirm whether the pothole is water-filled or located in Hyderabad.",
+      "primary": {
+        "filename": "Driving through potholes.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Driving_through_potholes.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:Driving_through_potholes.jpg",
+        "description": "Vehicles driving across a potholed road surface in India.",
+        "dimensions": "5312x2988",
+        "orientation": "landscape",
+        "file_size": "5.67 MB",
+        "license": "Check source page"
+      },
+      "alternatives": [
+        {
+          "filename": "Potholes on road.jpg",
+          "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Potholes_on_road.jpg",
+          "source_page_url": "https://commons.wikimedia.org/wiki/File:Potholes_on_road.jpg",
+          "description": "Potholed road in India.",
+          "dimensions": "5312x2988",
+          "orientation": "landscape",
+          "file_size": "5.19 MB",
+          "license": "Check source page"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "category": "Broken/damaged streetlight pole or exposed wiring at night or dusk",
+      "match_quality": "partial",
+      "context": "India",
+      "gap_or_caveat": "No verified Wikimedia Commons photo showing a broken or damaged streetlight pole at night or dusk in India was found. Overhead tangled-wire and light-pole photos are provided as stand-ins.",
+      "primary": {
+        "filename": "No Trees in india only wires and cell phone towers.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/No_Trees_in_india_only_wires_and_cell_phone_towers.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:No_Trees_in_india_only_wires_and_cell_phone_towers.jpg",
+        "description": "Dense overhead electrical wires and telecom infrastructure crowding an Indian skyline.",
+        "dimensions": "2592x1944",
+        "orientation": "landscape",
+        "file_size": "1020 KB",
+        "license": "Check source page"
+      },
+      "alternatives": [
+        {
+          "filename": "Light Pole - Jaisalmer India (1508724935).jpg",
+          "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Light_Pole_-_Jaisalmer_India_(1508724935).jpg",
+          "source_page_url": "https://commons.wikimedia.org/wiki/File:Light_Pole_-_Jaisalmer_India_(1508724935).jpg",
+          "description": "Tangled cables on a light pole in Jaisalmer, India.",
+          "dimensions": "2336x3504",
+          "orientation": "portrait",
+          "file_size": "999 KB",
+          "license": "Check source page"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "category": "Overflowing garbage bins / uncollected trash on a street",
+      "match_quality": "exact_city_match",
+      "context": "Hyderabad, India",
+      "gap_or_caveat": "Primary Hyderabad photo dates to 2005, so vehicles and surroundings may look dated; a 2024 New Delhi alternative is included.",
+      "primary": {
+        "filename": "Garbage Disposal Hyderabad 2005.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Garbage_Disposal_Hyderabad_2005.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:Garbage_Disposal_Hyderabad_2005.jpg",
+        "description": "Roadside garbage disposal and uncollected street waste photographed in Hyderabad, India (2005).",
+        "dimensions": "1600x1200",
+        "orientation": "landscape",
+        "file_size": "413 KB",
+        "license": "Check source page"
+      },
+      "alternatives": [
+        {
+          "filename": "Garbage heap in Batla House, New Delhi, 18 June 2024.jpg",
+          "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Garbage_heap_in_Batla_House,_New_Delhi,_18_June_2024.jpg",
+          "source_page_url": "https://commons.wikimedia.org/wiki/File:Garbage_heap_in_Batla_House,_New_Delhi,_18_June_2024.jpg",
+          "description": "Recent street garbage heap in Batla House, New Delhi, India (18 June 2024).",
+          "dimensions": "4000x3000",
+          "orientation": "landscape",
+          "file_size": "7.86 MB",
+          "license": "Check source page"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "category": "Water leakage — burst pipe or water gushing from a road/sidewalk",
+      "match_quality": "non_indian_stand_in",
+      "context": "Vero Beach, Florida, USA",
+      "gap_or_caveat": "No Indian-context Wikimedia Commons photo of a burst water pipe or water gushing from a road/sidewalk was found. US street furniture and road markings will look visibly non-Indian.",
+      "primary": {
+        "filename": "Broken fire hydrant leak high pressure water spout (2023, Vero Beach, Florida) 02.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Broken_fire_hydrant_leak_high_pressure_water_spout_(2023,_Vero_Beach,_Florida)_02.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:Broken_fire_hydrant_leak_high_pressure_water_spout_(2023,_Vero_Beach,_Florida)_02.jpg",
+        "description": "High-pressure water spout gushing from a broken fire hydrant onto a road in Vero Beach, Florida, USA.",
+        "dimensions": "2812x1582",
+        "orientation": "landscape",
+        "file_size": "909 KB",
+        "license": "CC BY-SA 4.0"
+      },
+      "alternatives": []
+    },
+    {
+      "id": 5,
+      "category": "Choked stormwater drain with stagnant dirty water and debris",
+      "match_quality": "strong",
+      "context": "Bengaluru, India",
+      "gap_or_caveat": null,
+      "primary": {
+        "filename": "Open Sewer, Bangalore, India (1628819564).jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Open_Sewer,_Bangalore,_India_(1628819564).jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:Open_Sewer,_Bangalore,_India_(1628819564).jpg",
+        "description": "Open urban sewer and drainage channel with polluted water in Bengaluru, India.",
+        "dimensions": "1600x1063",
+        "orientation": "landscape",
+        "file_size": "272 KB",
+        "license": "Check source page"
+      },
+      "alternatives": [
+        {
+          "filename": "India - Sights & Culture - garbage-filled canal (2832914746).jpg",
+          "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/India_-_Sights_%26_Culture_-_garbage-filled_canal_(2832914746).jpg",
+          "source_page_url": "https://commons.wikimedia.org/wiki/File:India_-_Sights_%26_Culture_-_garbage-filled_canal_(2832914746).jpg",
+          "description": "Garbage-filled urban canal in India.",
+          "dimensions": "3264x2448",
+          "orientation": "landscape",
+          "file_size": "4.12 MB",
+          "license": "Check source page"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "category": "Malfunctioning traffic signal — dark/broken signal lights at an intersection",
+      "match_quality": "non_indian_stand_in",
+      "context": "New Orleans, Louisiana, USA",
+      "gap_or_caveat": "No Indian-context Wikimedia Commons photo of a dark or malfunctioning traffic signal at an intersection was found (India results returned SVG road signs instead). US markings make this clearly non-Indian.",
+      "primary": {
+        "filename": "Stop signs for trail across otherwise signalized intersection - New Orleans.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Stop_signs_for_trail_across_otherwise_signalized_intersection_-_New_Orleans.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:Stop_signs_for_trail_across_otherwise_signalized_intersection_-_New_Orleans.jpg",
+        "description": "Signalized street intersection showing a broken traffic signal with a sharrow marked in the crosswalk in New Orleans, USA.",
+        "dimensions": "unspecified",
+        "orientation": "unspecified",
+        "file_size": "unspecified",
+        "license": "Check source page"
+      },
+      "alternatives": []
+    },
+    {
+      "id": 7,
+      "category": "Collapsed/cracked road section with deep potholes",
+      "match_quality": "strong",
+      "context": "Bengaluru, India",
+      "gap_or_caveat": null,
+      "primary": {
+        "filename": "Roads deformed T munnekollala Bengaluru.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Roads_deformed_T_munnekollala_Bengaluru.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:Roads_deformed_T_munnekollala_Bengaluru.jpg",
+        "description": "Severely deformed and broken urban asphalt road section in Munnekollala, Bengaluru, India.",
+        "dimensions": "3840x2160",
+        "orientation": "landscape",
+        "file_size": "2.08 MB",
+        "license": "Check source page"
+      },
+      "alternatives": [
+        {
+          "filename": "Destroyed roads during the floods in Patan block, Satara3.jpg",
+          "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Destroyed_roads_during_the_floods_in_Patan_block,_Satara3.jpg",
+          "source_page_url": "https://commons.wikimedia.org/wiki/File:Destroyed_roads_during_the_floods_in_Patan_block,_Satara3.jpg",
+          "description": "Destroyed road section during floods in Patan block, Satara, Maharashtra, India (26 July 2021).",
+          "dimensions": "4608x2592",
+          "orientation": "landscape",
+          "file_size": "5.39 MB",
+          "license": "Check source page"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "category": "Illegal dumping — construction debris or trash heap on vacant land",
+      "match_quality": "good",
+      "context": "West Bengal, India",
+      "gap_or_caveat": null,
+      "primary": {
+        "filename": "Garbage dumping site in santiketan, khoai, Birbhum, West Bengal.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Garbage_dumping_site_in_santiketan,_khoai,_Birbhum,_West_Bengal.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:Garbage_dumping_site_in_santiketan,_khoai,_Birbhum,_West_Bengal.jpg",
+        "description": "Open-land garbage dumping site in Santiniketan, Birbhum, West Bengal, India.",
+        "dimensions": "5420x3600",
+        "orientation": "landscape",
+        "file_size": "14.34 MB",
+        "license": "Check source page"
+      },
+      "alternatives": [
+        {
+          "filename": "Plastic waste at Batlapalem, Andhra Pradesh.jpg",
+          "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Plastic_waste_at_Batlapalem,_Andhra_Pradesh.jpg",
+          "source_page_url": "https://commons.wikimedia.org/wiki/File:Plastic_waste_at_Batlapalem,_Andhra_Pradesh.jpg",
+          "description": "Plastic waste dumped at Batlapalem, Andhra Pradesh, India.",
+          "dimensions": "1600x1200",
+          "orientation": "landscape",
+          "file_size": "399 KB",
+          "license": "Check source page"
+        },
+        {
+          "filename": "Dumping of Debris into the Gori Ganga River 2.jpg",
+          "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Dumping_of_Debris_into_the_Gori_Ganga_River_2.jpg",
+          "source_page_url": "https://commons.wikimedia.org/wiki/File:Dumping_of_Debris_into_the_Gori_Ganga_River_2.jpg",
+          "description": "Dumping of road construction debris into the Gori Ganga River in Uttarakhand, India (28 November 2015).",
+          "dimensions": "2400x3200",
+          "orientation": "portrait",
+          "file_size": "2.44 MB",
+          "license": "CC BY-SA 3.0"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "category": "Encroachment — shop/hawker stall or structure blocking a footpath or road",
+      "match_quality": "exact_city_and_issue_match",
+      "context": "Nayapul, Hyderabad, India",
+      "gap_or_caveat": null,
+      "primary": {
+        "filename": "Shops on Nayapul's footpath.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Shops_on_Nayapul's_footpath.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:Shops_on_Nayapul's_footpath.jpg",
+        "description": "Street vendor stalls and shops occupying the pedestrian footpath at Nayapul in Hyderabad, India.",
+        "dimensions": "6000x4000",
+        "orientation": "landscape",
+        "file_size": "12.75 MB",
+        "license": "Check source page"
+      },
+      "alternatives": []
+    },
+    {
+      "id": 10,
+      "category": "Flooded street after rain — waterlogging on a road",
+      "match_quality": "good",
+      "context": "Mumbai, India",
+      "gap_or_caveat": "Meets the 800px minimum width exactly; higher-resolution 2023 semi-rural alternative included.",
+      "primary": {
+        "filename": "Bombay flooded street.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Bombay_flooded_street.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:Bombay_flooded_street.jpg",
+        "description": "Waterlogged urban Indian street during flooding in Mumbai.",
+        "dimensions": "800x600",
+        "orientation": "landscape",
+        "file_size": "121 KB",
+        "license": "Check source page"
+      },
+      "alternatives": [
+        {
+          "filename": "Flood waters reaching the road in Fatehabad District; 2023.jpg",
+          "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Flood_waters_reaching_the_road_in_Fatehabad_District;_2023.jpg",
+          "source_page_url": "https://commons.wikimedia.org/wiki/File:Flood_waters_reaching_the_road_in_Fatehabad_District;_2023.jpg",
+          "description": "Flood waters reaching a road in Fatehabad District, India (2023).",
+          "dimensions": "4624x3472",
+          "orientation": "landscape",
+          "file_size": "2.7 MB",
+          "license": "Check source page"
+        }
+      ]
+    }
+  ],
+  "bonus_after_fix": [
+    {
+      "id": 11,
+      "category": "Freshly repaired/patched pothole",
+      "match_quality": "partial",
+      "context": "Offutt, USA (primary) / India (alternative)",
+      "gap_or_caveat": "Primary shows a US roadway repair; Indian alternative shows volunteers fixing potholes rather than a guaranteed clean finished asphalt patch.",
+      "primary": {
+        "filename": "Pothole repair.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Pothole_repair.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:Pothole_repair.jpg",
+        "description": "Civil Engineer Squadron crew repairing potholes on a roadway at Offutt, USA.",
+        "dimensions": "2932x1955",
+        "orientation": "landscape",
+        "file_size": "5.23 MB",
+        "license": "Check source page"
+      },
+      "alternatives": [
+        {
+          "filename": "Volunteers fixing potholes.jpg",
+          "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Volunteers_fixing_potholes.jpg",
+          "source_page_url": "https://commons.wikimedia.org/wiki/File:Volunteers_fixing_potholes.jpg",
+          "description": "Volunteers fixing potholes on a road in India.",
+          "dimensions": "2048x1536",
+          "orientation": "landscape",
+          "file_size": "650 KB",
+          "license": "Check source page"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "category": "Clean, working streetlight at night",
+      "match_quality": "strong",
+      "context": "Puducherry, India",
+      "gap_or_caveat": null,
+      "primary": {
+        "filename": "A night in the streets of Pondicherry!.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/A_night_in_the_streets_of_Pondicherry!.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:A_night_in_the_streets_of_Pondicherry!.jpg",
+        "description": "Night street scene cataloged under Street lights in India in Puducherry.",
+        "dimensions": "4608x3456",
+        "orientation": "landscape",
+        "file_size": "293 KB",
+        "license": "Check source page"
+      },
+      "alternatives": []
+    },
+    {
+      "id": 13,
+      "category": "Clean stormwater drain / cleared roadside",
+      "match_quality": "partial",
+      "context": "Tamil Nadu, India",
+      "gap_or_caveat": "No photo confirmed to show a newly cleaned or cleared dry Indian stormwater drain was found; this shows an Indian roadside stormwater drain during rainfall.",
+      "primary": {
+        "filename": "RAINY SHOWER ON STORM WATER DRAIN - panoramio.jpg",
+        "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/RAINY_SHOWER_ON_STORM_WATER_DRAIN_-_panoramio.jpg",
+        "source_page_url": "https://commons.wikimedia.org/wiki/File:RAINY_SHOWER_ON_STORM_WATER_DRAIN_-_panoramio.jpg",
+        "description": "Indian roadside stormwater drain pictured during rainfall in Tamil Nadu.",
+        "dimensions": "2592x1944",
+        "orientation": "landscape",
+        "file_size": "712 KB",
+        "license": "Check source page"
+      },
+      "alternatives": []
+    }
+  ]
+}
