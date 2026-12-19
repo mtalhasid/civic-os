@@ -175,7 +175,9 @@ export default function SmartRouteMap({
       map.removeLayer(layer);
     });
 
-    const flaggedIds = new Set(flaggedComplaints.map((complaint) => complaint.id));
+    const flaggedIds = new Set(
+      flaggedComplaints.map((complaint) => complaint.id)
+    );
 
     allReports.forEach((report) => {
       const lat = report.latitude ?? (report as any).lat;
@@ -217,8 +219,8 @@ export default function SmartRouteMap({
       })
         .addTo(map)
         .bindPopup(`
-          <div style="min-width:150px;padding:3px;">
-            <p style="
+          <div class="smart-route-popup">
+            <p class="smart-route-popup-category" style="
               margin:0;
               font-size:10px;
               font-weight:700;
@@ -228,15 +230,17 @@ export default function SmartRouteMap({
             ">
               ${escapeHtml(getCategoryLabel(report.category))}
             </p>
-            <p style="
+            <p class="smart-route-popup-title" style="
               margin:5px 0 0;
               font-size:13px;
               font-weight:700;
-              color:#1f2937;
             ">
               ${escapeHtml(report.title)}
             </p>
-            <p style="margin:3px 0 0;font-size:11px;color:#64748b;">
+            <p class="smart-route-popup-muted" style="
+              margin:3px 0 0;
+              font-size:11px;
+            ">
               ${escapeHtml(report.areaName)}
             </p>
           </div>
@@ -290,13 +294,23 @@ export default function SmartRouteMap({
         icon: createEndpointIcon("A", "#16a34a"),
       })
         .addTo(map)
-        .bindPopup(`<strong>Start:</strong> ${escapeHtml(sourceName)}`);
+        .bindPopup(`
+          <div class="smart-route-popup">
+            <strong class="smart-route-popup-title">Start:</strong>
+            <span class="smart-route-popup-muted">${escapeHtml(sourceName)}</span>
+          </div>
+        `);
 
       L.marker([destCoords.lat, destCoords.lng], {
         icon: createEndpointIcon("B", "#111827"),
       })
         .addTo(map)
-        .bindPopup(`<strong>Destination:</strong> ${escapeHtml(destName)}`);
+        .bindPopup(`
+          <div class="smart-route-popup">
+            <strong class="smart-route-popup-title">Destination:</strong>
+            <span class="smart-route-popup-muted">${escapeHtml(destName)}</span>
+          </div>
+        `);
     }
 
     flaggedComplaints.forEach((complaint) => {
@@ -328,14 +342,14 @@ export default function SmartRouteMap({
       })
         .addTo(map)
         .bindPopup(`
-          <div style="min-width:180px;padding:3px;">
-            <strong style="color:#111827;font-size:13px;">
+          <div class="smart-route-popup" style="min-width:180px;">
+            <strong class="smart-route-popup-title" style="font-size:13px;">
               ${escapeHtml(complaint.title)}
             </strong>
-            <p style="margin:5px 0 0;color:#64748b;font-size:11px;">
+            <p class="smart-route-popup-muted" style="margin:5px 0 0;font-size:11px;">
               ${escapeHtml(complaint.category.replace(/_/g, " "))}
             </p>
-            <p style="margin:3px 0;color:#64748b;font-size:11px;">
+            <p class="smart-route-popup-muted" style="margin:3px 0;font-size:11px;">
               ${escapeHtml(complaint.areaName)}
             </p>
             <p style="margin:5px 0;color:#d97706;font-size:11px;font-weight:700;">
@@ -343,7 +357,8 @@ export default function SmartRouteMap({
             </p>
             <a
               href="/reports/${encodeURIComponent(complaint.id)}"
-              style="color:#059669;font-size:11px;font-weight:700;text-decoration:none;"
+              class="smart-route-popup-link"
+              style="font-size:11px;font-weight:700;text-decoration:none;"
             >
               View report →
             </a>
@@ -379,7 +394,7 @@ export default function SmartRouteMap({
     <div
       ref={containerRef}
       className={`
-        relative isolate w-full overflow-hidden
+        smart-route-map relative isolate w-full overflow-hidden
         border border-[var(--border)]
         bg-[var(--surface)]
         shadow-[var(--shadow-md)]
@@ -397,16 +412,15 @@ export default function SmartRouteMap({
         className="relative z-0 h-full min-h-[500px] w-full"
       />
 
-     
       {/* Top map information */}
       <div className="pointer-events-none absolute left-4 top-4 z-[400] flex items-center gap-2 sm:left-5 sm:top-5">
-        <div className="flex items-center gap-2 rounded-xl border border-white/70 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-xl dark:border-neutral-700 dark:bg-black/95">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+        <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-xl dark:border-neutral-700 dark:bg-[#111c31]/95">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
             <MapPin size={15} />
           </span>
 
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-gray-400 dark:text-gray-400">
+            <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-gray-500 dark:text-gray-300">
               Route map
             </p>
             <p className="text-xs font-bold text-gray-900 dark:text-white">
@@ -422,9 +436,9 @@ export default function SmartRouteMap({
           type="button"
           onClick={toggleFullScreen}
           aria-label={isFullScreen ? "Exit fullscreen" : "Enter fullscreen"}
-          className="
+          className={`
             inline-flex items-center gap-2 rounded-xl
-            border border-gray-200/80 bg-white/95
+            border border-gray-200 bg-white/95
             px-3 py-2.5 text-xs font-bold text-gray-800
             shadow-lg backdrop-blur-xl
             transition-all duration-200
@@ -432,9 +446,9 @@ export default function SmartRouteMap({
             active:translate-y-0
             focus-visible:outline-none focus-visible:ring-2
             focus-visible:ring-emerald-500
-            dark:border-neutral-700 dark:bg-black/95 dark:text-white
-            dark:hover:bg-neutral-900
-          "
+            dark:border-slate-600 dark:bg-[#111c31]/95 dark:text-white
+            dark:hover:bg-slate-800
+          `}
         >
           {isFullScreen ? <X size={15} /> : <Maximize2 size={15} />}
 
@@ -446,27 +460,27 @@ export default function SmartRouteMap({
 
       {/* Issue legend */}
       <div
-        className="
+        className={`
           absolute bottom-4 left-4 z-[500]
           w-[190px] max-w-[calc(100%-2rem)]
-          rounded-2xl border border-white/70
+          rounded-2xl border border-gray-200
           bg-white/95 p-3.5 shadow-xl
           backdrop-blur-xl
           sm:bottom-5 sm:left-5 sm:w-[205px] sm:p-4
-          dark:border-neutral-700 dark:bg-black/95
-        "
+          dark:border-slate-600 dark:bg-[#111c31]/95
+        `}
       >
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-gray-200">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-white">
               <Layers3 size={14} />
             </span>
 
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-800 dark:text-white">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-900 dark:text-white">
                 Map legend
               </p>
-              <p className="text-[9px] text-gray-400 dark:text-gray-400">
+              <p className="text-[9px] text-gray-500 dark:text-slate-300">
                 City issue categories
               </p>
             </div>
@@ -477,21 +491,21 @@ export default function SmartRouteMap({
           {legendCategories.map((category) => (
             <div key={category} className="flex items-center gap-2.5">
               <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white dark:ring-neutral-900"
+                className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white dark:ring-slate-800"
                 style={{ backgroundColor: categoryColor(category) }}
               />
 
-              <span className="text-[11px] font-medium text-gray-600 dark:text-gray-200">
+              <span className="text-[11px] font-semibold text-gray-700 dark:text-white">
                 {getCategoryLabel(category)}
               </span>
             </div>
           ))}
         </div>
 
-        <div className="mt-3 border-t border-gray-100 pt-3 dark:border-neutral-800">
+        <div className="mt-3 border-t border-gray-200 pt-3 dark:border-slate-700">
           <div className="flex items-center gap-2">
             <span className="h-1 w-5 rounded-full bg-emerald-500" />
-            <span className="text-[10px] font-semibold text-gray-600 dark:text-gray-200">
+            <span className="text-[10px] font-semibold text-gray-700 dark:text-white">
               Selected route
             </span>
           </div>
@@ -500,7 +514,7 @@ export default function SmartRouteMap({
             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[9px] font-bold text-white">
               !
             </span>
-            <span className="text-[10px] font-semibold text-gray-600 dark:text-gray-200">
+            <span className="text-[10px] font-semibold text-gray-700 dark:text-white">
               Nearby flagged issue
             </span>
           </div>
@@ -510,15 +524,120 @@ export default function SmartRouteMap({
       {/* Flagged issue count */}
       {flaggedComplaints.length > 0 && (
         <div className="absolute bottom-4 right-4 z-[400] sm:bottom-5 sm:right-5">
-          <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur-xl dark:border-amber-800 dark:bg-black/95">
-            <AlertTriangle size={14} className="text-amber-600" />
-            <span className="text-xs font-bold text-gray-800 dark:text-white">
+          <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur-xl dark:border-amber-700 dark:bg-[#111c31]/95">
+            <AlertTriangle size={14} className="text-amber-500" />
+            <span className="text-xs font-bold text-gray-900 dark:text-white">
               {flaggedComplaints.length} nearby{" "}
               {flaggedComplaints.length === 1 ? "issue" : "issues"}
             </span>
           </div>
         </div>
       )}
-            </div>
-    );
+
+      {/* Leaflet controls and popup theme */}
+      <style jsx global>{`
+        .smart-route-map .leaflet-control-zoom {
+          border: 1px solid var(--border) !important;
+          border-radius: 10px !important;
+          overflow: hidden;
+          box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2) !important;
+        }
+
+        .smart-route-map .leaflet-control-zoom a {
+          background: var(--surface) !important;
+          color: var(--text-heading) !important;
+          border-bottom: 1px solid var(--border) !important;
+        }
+
+        .smart-route-map .leaflet-control-zoom a:hover {
+          background: var(--surface-hover) !important;
+          color: var(--text-heading) !important;
+        }
+
+        .smart-route-map .leaflet-control-zoom a:last-child {
+          border-bottom: none !important;
+        }
+
+        .smart-route-map .leaflet-popup-content-wrapper,
+        .smart-route-map .leaflet-popup-tip {
+          background: var(--surface) !important;
+          color: var(--text-primary) !important;
+          border: 1px solid var(--border);
+        }
+
+        .smart-route-map .leaflet-popup-content {
+          color: var(--text-primary) !important;
+          margin: 12px 14px;
+        }
+
+        .smart-route-map .leaflet-popup-close-button {
+          color: var(--text-muted) !important;
+        }
+
+        .smart-route-map .leaflet-popup-close-button:hover {
+          color: var(--text-heading) !important;
+        }
+
+        .smart-route-map .smart-route-popup-title {
+          color: var(--text-heading) !important;
+        }
+
+        .smart-route-map .smart-route-popup-muted {
+          color: var(--text-body) !important;
+        }
+
+        .smart-route-map .smart-route-popup-link {
+          color: var(--text-green) !important;
+        }
+
+        .dark .smart-route-map .leaflet-control-zoom a {
+          background: #111c31 !important;
+          color: #ffffff !important;
+          border-color: #334155 !important;
+        }
+
+        .dark .smart-route-map .leaflet-control-zoom a:hover {
+          background: #1e293b !important;
+          color: #ffffff !important;
+        }
+
+        .dark .smart-route-map .leaflet-popup-content-wrapper,
+        .dark .smart-route-map .leaflet-popup-tip {
+          background: #111c31 !important;
+          color: #f8fafc !important;
+          border-color: #334155 !important;
+        }
+
+        .dark .smart-route-map .leaflet-popup-content,
+        .dark .smart-route-map .smart-route-popup-title {
+          color: #f8fafc !important;
+        }
+
+        .dark .smart-route-map .smart-route-popup-muted {
+          color: #cbd5e1 !important;
+        }
+
+        .dark .smart-route-map .leaflet-popup-close-button {
+          color: #cbd5e1 !important;
+        }
+
+        .dark .smart-route-map .leaflet-popup-close-button:hover {
+          color: #ffffff !important;
+        }
+
+        .dark .smart-route-map .smart-route-popup-link {
+          color: #4ade80 !important;
+        }
+
+        .smart-route-map:fullscreen {
+          background: var(--bg);
+        }
+
+        .smart-route-map:fullscreen .leaflet-container {
+          height: 100% !important;
+          width: 100% !important;
+        }
+      `}</style>
+    </div>
+  );
 }

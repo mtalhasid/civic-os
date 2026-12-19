@@ -87,16 +87,12 @@ export default function FeedCard({
         border border-gray-200 bg-white text-gray-900
         no-underline shadow-sm transition-all duration-300
         hover:-translate-y-1 hover:border-green-400 hover:shadow-lg
-
-        dark:!border-neutral-800
-        dark:!bg-black
-        dark:!text-white
-        dark:hover:!border-green-500
-        dark:hover:shadow-green-950/20
+        dark:border-slate-700 dark:bg-slate-900 dark:text-white
+        dark:hover:border-green-500 dark:hover:shadow-green-950/20
       "
     >
       {/* Report Image */}
-      <div className="relative h-56 w-full shrink-0 overflow-hidden bg-gray-100 dark:!bg-neutral-950">
+      <div className="relative h-56 w-full shrink-0 overflow-hidden bg-gray-100 dark:bg-slate-950">
         {imgSrc ? (
           <img
             src={imgSrc}
@@ -104,9 +100,9 @@ export default function FeedCard({
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-green-50/30 dark:!bg-neutral-950">
+          <div className="flex h-full w-full items-center justify-center bg-green-50/30 dark:bg-slate-950">
             <FileText
-              className="text-green-600/30 dark:text-green-400/40"
+              className="text-green-600/40 dark:text-green-400/70"
               size={40}
             />
           </div>
@@ -130,38 +126,36 @@ export default function FeedCard({
       </div>
 
       {/* Report Information */}
-      <div className="flex flex-1 flex-col bg-white p-4 transition-colors dark:!bg-black lg:p-6">
-
+      <div className="flex flex-1 flex-col bg-white p-4 transition-colors dark:bg-slate-900 lg:p-6">
         {/* Title and location */}
         <div className="mb-4">
-          <h2 className="line-clamp-1 text-lg font-bold text-gray-900 transition-colors group-hover:text-green-600 dark:!text-white dark:group-hover:!text-green-400">
+          <h2 className="line-clamp-1 text-lg font-bold text-gray-900 transition-colors group-hover:text-green-600 dark:text-white dark:group-hover:text-green-400">
             {title}
           </h2>
 
           <div className="mt-2 flex items-center gap-2">
             <MapPin
               size={13}
-              className="shrink-0 text-gray-400 dark:!text-gray-300"
+              className="shrink-0 text-gray-400 dark:text-slate-300"
             />
 
-            <p className="text-[11px] font-bold uppercase tracking-widest text-gray-500 dark:!text-gray-300">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-gray-500 dark:text-slate-300">
               {areaName}
             </p>
           </div>
         </div>
 
         {/* Category */}
-        <p className="mb-6 text-xs font-medium text-gray-500 dark:!text-gray-300">
+        <p className="mb-6 text-xs font-medium text-gray-500 dark:text-slate-300">
           Category:{" "}
-          <span className="font-bold text-gray-900 dark:!text-white">
+          <span className="font-bold text-gray-900 dark:text-white">
             {category.replaceAll("_", " ")}
           </span>
         </p>
 
         {/* Footer */}
-        <div className="mt-auto flex items-center justify-between border-t border-gray-200 pt-4 dark:!border-neutral-800">
+        <div className="mt-auto flex items-center justify-between border-t border-gray-200 pt-4 dark:border-slate-700">
           <div className="flex items-center gap-4">
-
             {/* Upvote */}
             <button
               type="button"
@@ -170,7 +164,7 @@ export default function FeedCard({
               className={`flex items-center gap-2 rounded-md px-4 py-2 text-xs font-bold transition-all ${
                 userUpvoted
                   ? "bg-green-600 text-white shadow-md shadow-green-600/20"
-                  : "border border-gray-200 bg-gray-50 text-gray-600 hover:bg-green-50 hover:text-green-600 dark:!border-neutral-700 dark:!bg-neutral-900 dark:!text-white dark:hover:!bg-green-950/40 dark:hover:!text-green-400"
+                  : "border border-gray-200 bg-gray-50 text-gray-700 hover:bg-green-50 hover:text-green-700 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:hover:border-green-500 dark:hover:bg-green-950/50 dark:hover:text-green-300"
               } ${upvoteMutation.isPending ? "cursor-wait opacity-70" : ""}`}
             >
               <ArrowUp
@@ -178,18 +172,18 @@ export default function FeedCard({
                   userUpvoted ? "animate-bounce" : ""
                 } ${upvoteMutation.isPending ? "animate-pulse" : ""}`}
               />
-              {upvoteCount}
+              <span>{upvoteCount}</span>
             </button>
 
             {/* Comments */}
-            <div className="flex items-center gap-1.5 text-gray-500 dark:!text-gray-300">
+            <div className="flex items-center gap-1.5 text-gray-500 dark:text-slate-300">
               <MessageSquare size={14} />
               <span className="text-[11px] font-bold">{commentCount}</span>
             </div>
           </div>
 
           {/* Navigation */}
-          <div className="text-green-600 dark:!text-green-400">
+          <div className="text-green-600 dark:text-green-400">
             <ChevronRight
               size={18}
               className="transition-transform group-hover:translate-x-1"

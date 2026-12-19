@@ -1,158 +1,152 @@
+
 /**
  * Style Helper Functions
- * Replaces global CSS classes with inline style objects
+ * Shared theme-aware inline styles for CivicOS.
  */
 
-export type ReportStatus = 
-  | 'REPORTED' 
-  | 'ASSIGNED' 
-  | 'IN_PROGRESS' 
-  | 'RESOLVED_PENDING_VERIFICATION' 
-  | 'CONFIRMED_FIXED' 
-  | 'REOPENED' 
-  | 'REJECTED';
+export type ReportStatus =
+  | "REPORTED"
+  | "ASSIGNED"
+  | "IN_PROGRESS"
+  | "RESOLVED_PENDING_VERIFICATION"
+  | "CONFIRMED_FIXED"
+  | "REOPENED"
+  | "REJECTED";
 
-export type RankType = 'gold' | 'silver' | 'bronze' | 'shame';
+export type RankType = "gold" | "silver" | "bronze" | "shame";
 
-export type TimelineState = 'done' | 'active' | 'pending';
+export type TimelineState = "done" | "active" | "pending";
 
-export type WardDensity = 'low' | 'medium' | 'high' | 'critical';
+export type WardDensity = "low" | "medium" | "high" | "critical";
 
-/**
- * Status Badge Styles
- * Replaces: .status-reported, .status-assigned, etc.
- */
+type StatusColors = {
+  color: string;
+  background: string;
+  border: string;
+};
+
+const statusColors: Record<ReportStatus, StatusColors> = {
+  REPORTED: {
+    color: "var(--status-reported-text, #b91c1c)",
+    background: "var(--status-reported-bg, #fef2f2)",
+    border: "1px solid var(--status-reported-border, #fca5a5)",
+  },
+  ASSIGNED: {
+    color: "var(--status-assigned-text, #1d4ed8)",
+    background: "var(--status-assigned-bg, #eff6ff)",
+    border: "1px solid var(--status-assigned-border, #93c5fd)",
+  },
+  IN_PROGRESS: {
+    color: "var(--status-progress-text, #92400e)",
+    background: "var(--status-progress-bg, #fffbeb)",
+    border: "1px solid var(--status-progress-border, #fcd34d)",
+  },
+  RESOLVED_PENDING_VERIFICATION: {
+    color: "var(--status-verification-text, #7e22ce)",
+    background: "var(--status-verification-bg, #faf5ff)",
+    border: "1px solid var(--status-verification-border, #d8b4fe)",
+  },
+  CONFIRMED_FIXED: {
+    color: "var(--status-fixed-text, #15803d)",
+    background: "var(--status-fixed-bg, #dcfce7)",
+    border: "1px solid var(--status-fixed-border, #86efac)",
+  },
+  REOPENED: {
+    color: "var(--status-reopened-text, #c2410c)",
+    background: "var(--status-reopened-bg, #fff7ed)",
+    border: "1px solid var(--status-reopened-border, #fdba74)",
+  },
+  REJECTED: {
+    color: "var(--status-rejected-text, #4b5563)",
+    background: "var(--status-rejected-bg, #f9fafb)",
+    border: "1px solid var(--status-rejected-border, #d1d5db)",
+  },
+};
+
 export function getStatusStyle(status: ReportStatus): React.CSSProperties {
-  const styles: Record<ReportStatus, React.CSSProperties> = {
-    REPORTED: {
-      color: '#ef4444',
-      background: '#fef2f2',
-      border: '1px solid #fca5a5',
-    },
-    ASSIGNED: {
-      color: '#3b82f6',
-      background: '#eff6ff',
-      border: '1px solid #93c5fd',
-    },
-    IN_PROGRESS: {
-      color: '#f59e0b',
-      background: '#fffbeb',
-      border: '1px solid #fcd34d',
-    },
-    RESOLVED_PENDING_VERIFICATION: {
-      color: '#a855f7',
-      background: '#faf5ff',
-      border: '1px solid #d8b4fe',
-    },
-    CONFIRMED_FIXED: {
-      color: '#16a34a',
-      background: '#dcfce7',
-      border: '1px solid #bbf7d0',
-    },
-    REOPENED: {
-      color: '#f97316',
-      background: '#fff7ed',
-      border: '1px solid #fdba74',
-    },
-    REJECTED: {
-      color: '#6b7280',
-      background: '#f9fafb',
-      border: '1px solid #d1d5db',
-    },
+  return {
+    ...statusColors[status],
+    borderRadius: "9999px",
+    fontWeight: 600,
   };
-
-  return styles[status] || styles.REPORTED;
 }
 
-/**
- * Rank Badge Styles
- * Replaces: .rank-gold, .rank-silver, .rank-bronze, .rank-shame
- */
 export function getRankStyle(rank: RankType): React.CSSProperties {
   const styles: Record<RankType, React.CSSProperties> = {
     gold: {
-      color: '#f59e0b',
-      background: '#fef3c7',
+      color: "#92400e",
+      background: "#fef3c7",
     },
     silver: {
-      color: '#9ca3af',
-      background: '#f3f4f6',
+      color: "#4b5563",
+      background: "#f3f4f6",
     },
     bronze: {
-      color: '#b45309',
-      background: '#fef3c7',
+      color: "#92400e",
+      background: "#fef3c7",
     },
     shame: {
-      color: '#dc2626',
-      background: '#fff1f2',
+      color: "#be123c",
+      background: "#fff1f2",
     },
   };
 
   return styles[rank];
 }
 
-/**
- * Timeline Line Styles
- * Replaces: .timeline-line-active, .timeline-line-pending
- */
-export function getTimelineLineStyle(state: 'active' | 'pending'): React.CSSProperties {
+export function getTimelineLineStyle(
+  state: "active" | "pending"
+): React.CSSProperties {
   return {
-    background: state === 'active' ? '#bbf7d0' : '#e5e7eb',
+    background:
+      state === "active"
+        ? "var(--timeline-active, #86efac)"
+        : "var(--timeline-pending, #e5e7eb)",
   };
 }
 
-/**
- * Timeline Dot Styles
- * Replaces: .timeline-dot-done, .timeline-dot-active, .timeline-dot-pending
- */
-export function getTimelineDotStyle(state: TimelineState): React.CSSProperties {
+export function getTimelineDotStyle(
+  state: TimelineState
+): React.CSSProperties {
   const styles: Record<TimelineState, React.CSSProperties> = {
     done: {
-      background: '#16a34a',
-      color: '#ffffff',
+      background: "var(--timeline-done-bg, #16a34a)",
+      color: "#ffffff",
     },
     active: {
-      background: '#dcfce7',
-      border: '2px solid #16a34a',
-      color: '#16a34a',
+      background: "var(--timeline-active-bg, #dcfce7)",
+      border: "2px solid var(--timeline-active-border, #16a34a)",
+      color: "var(--timeline-active-text, #15803d)",
     },
     pending: {
-      background: '#f3f4f6',
-      border: '2px solid #e5e7eb',
-      color: '#9ca3af',
+      background: "var(--timeline-pending-bg, #f3f4f6)",
+      border: "2px solid var(--timeline-pending-border, #d1d5db)",
+      color: "var(--timeline-pending-text, #6b7280)",
     },
   };
 
   return styles[state];
 }
 
-/**
- * Map Ward Fill Colors
- * Replaces: .map-ward-low, .map-ward-medium, .map-ward-high, .map-ward-critical
- */
 export function getWardFillColor(density: WardDensity): string {
   const colors: Record<WardDensity, string> = {
-    low: '#bbf7d0',
-    medium: '#4ade80',
-    high: '#f59e0b',
-    critical: '#ef4444',
+    low: "#bbf7d0",
+    medium: "#4ade80",
+    high: "#f59e0b",
+    critical: "#ef4444",
   };
 
   return colors[density];
 }
 
-/**
- * Alert/Escalated Badge Style
- * Replaces: .alert-escalated
- */
 export function getAlertStyle(): React.CSSProperties {
   return {
-    color: '#dc2626',
-    background: '#fef2f2',
-    border: '1px solid #fca5a5',
-    borderRadius: '9px',
-    padding: '10px 14px',
+    color: "var(--alert-text, #b91c1c)",
+    background: "var(--alert-bg, #fef2f2)",
+    border: "1px solid var(--alert-border, #fca5a5)",
+    borderRadius: "9px",
+    padding: "10px 14px",
     fontWeight: 600,
-    fontSize: '13px',
+    fontSize: "13px",
   };
 }
