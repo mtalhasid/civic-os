@@ -4,7 +4,7 @@ import { PageShell } from "@/components/global/AppSidebar";
 import CivicIntelligenceClient from "./_components/CivicIntelligenceClient";
 
 export const metadata: Metadata = {
-  title: "Civic Hotspot Intelligence",
+  title: "Community Hotspot Analysis",
   description:
     "Discover civic issue concentrations, recurring problems, and unresolved hotspots across local areas.",
 };
@@ -20,7 +20,7 @@ export default function CivicIntelligencePage() {
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl lg:text-4xl">
-            Civic Hotspot Intelligence
+            Community Hotspot Analysis
           </h1>
 
           <p className="mt-2 max-w-3xl text-sm leading-6 text-gray-500 sm:text-base">

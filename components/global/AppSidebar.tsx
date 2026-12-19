@@ -31,7 +31,7 @@ const NAV_ITEMS = [
   { label: "Reports Feed", href: "/feed", icon: FileText },
   { label: "Leaderboard", href: "/leaderboard", icon: Trophy },
   { label: "Smart Route", href: "/smart-route", icon: Route },
-  { label: "Civic Intelligence", href: "/civic-intelligence", icon: Flame },
+  { label: "Community Insights", href: "/civic-intelligence", icon: Flame },
 ];
 
 export function PageShell({ children }: { children: React.ReactNode }) {
