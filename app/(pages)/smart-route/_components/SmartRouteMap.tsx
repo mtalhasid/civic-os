@@ -397,18 +397,19 @@ export default function SmartRouteMap({
         className="relative z-0 h-full min-h-[500px] w-full"
       />
 
+     
       {/* Top map information */}
       <div className="pointer-events-none absolute left-4 top-4 z-[400] flex items-center gap-2 sm:left-5 sm:top-5">
-        <div className="flex items-center gap-2 rounded-xl border border-white/70 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-xl">
+        <div className="flex items-center gap-2 rounded-xl border border-white/70 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-xl dark:border-neutral-700 dark:bg-black/95">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
             <MapPin size={15} />
           </span>
 
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-gray-400">
+            <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-gray-400 dark:text-gray-400">
               Route map
             </p>
-            <p className="text-xs font-bold text-gray-900">
+            <p className="text-xs font-bold text-gray-900 dark:text-white">
               Hyderabad, India
             </p>
           </div>
@@ -431,6 +432,8 @@ export default function SmartRouteMap({
             active:translate-y-0
             focus-visible:outline-none focus-visible:ring-2
             focus-visible:ring-emerald-500
+            dark:border-neutral-700 dark:bg-black/95 dark:text-white
+            dark:hover:bg-neutral-900
           "
         >
           {isFullScreen ? <X size={15} /> : <Maximize2 size={15} />}
@@ -450,19 +453,20 @@ export default function SmartRouteMap({
           bg-white/95 p-3.5 shadow-xl
           backdrop-blur-xl
           sm:bottom-5 sm:left-5 sm:w-[205px] sm:p-4
+          dark:border-neutral-700 dark:bg-black/95
         "
       >
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-gray-600">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-gray-200">
               <Layers3 size={14} />
             </span>
 
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-800">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-800 dark:text-white">
                 Map legend
               </p>
-              <p className="text-[9px] text-gray-400">
+              <p className="text-[9px] text-gray-400 dark:text-gray-400">
                 City issue categories
               </p>
             </div>
@@ -473,21 +477,21 @@ export default function SmartRouteMap({
           {legendCategories.map((category) => (
             <div key={category} className="flex items-center gap-2.5">
               <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white"
+                className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white dark:ring-neutral-900"
                 style={{ backgroundColor: categoryColor(category) }}
               />
 
-              <span className="text-[11px] font-medium text-gray-600">
+              <span className="text-[11px] font-medium text-gray-600 dark:text-gray-200">
                 {getCategoryLabel(category)}
               </span>
             </div>
           ))}
         </div>
 
-        <div className="mt-3 border-t border-gray-100 pt-3">
+        <div className="mt-3 border-t border-gray-100 pt-3 dark:border-neutral-800">
           <div className="flex items-center gap-2">
             <span className="h-1 w-5 rounded-full bg-emerald-500" />
-            <span className="text-[10px] font-semibold text-gray-600">
+            <span className="text-[10px] font-semibold text-gray-600 dark:text-gray-200">
               Selected route
             </span>
           </div>
@@ -496,7 +500,7 @@ export default function SmartRouteMap({
             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[9px] font-bold text-white">
               !
             </span>
-            <span className="text-[10px] font-semibold text-gray-600">
+            <span className="text-[10px] font-semibold text-gray-600 dark:text-gray-200">
               Nearby flagged issue
             </span>
           </div>
@@ -506,15 +510,15 @@ export default function SmartRouteMap({
       {/* Flagged issue count */}
       {flaggedComplaints.length > 0 && (
         <div className="absolute bottom-4 right-4 z-[400] sm:bottom-5 sm:right-5">
-          <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur-xl">
+          <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur-xl dark:border-amber-800 dark:bg-black/95">
             <AlertTriangle size={14} className="text-amber-600" />
-            <span className="text-xs font-bold text-gray-800">
+            <span className="text-xs font-bold text-gray-800 dark:text-white">
               {flaggedComplaints.length} nearby{" "}
               {flaggedComplaints.length === 1 ? "issue" : "issues"}
             </span>
           </div>
         </div>
       )}
-    </div>
-  );
+            </div>
+    );
 }

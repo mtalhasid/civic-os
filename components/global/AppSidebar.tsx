@@ -17,6 +17,7 @@ import {
   LogOut,
   User as UserIcon,
   FileText,
+  Flame,
 } from "lucide-react";
 
 type SidebarUser = {
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
   { label: "Reports Feed", href: "/feed", icon: FileText },
   { label: "Leaderboard", href: "/leaderboard", icon: Trophy },
   { label: "Smart Route", href: "/smart-route", icon: Route },
+  { label: "Community Insights", href: "/civic-intelligence", icon: Flame },
 ];
 
 export function PageShell({ children }: { children: React.ReactNode }) {
@@ -66,7 +68,7 @@ export default function AppSidebar({
   }, [pathname]);
 
   function isActive(href: string) {
-    return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function closeMobileMenu() {

@@ -420,16 +420,15 @@ export default function IssueDetailClient({
                 </p>
               </div>
             )}
+<div className="rounded-md border border-slate-200 bg-white p-6 dark:!border-neutral-800 dark:!bg-black">
+  <h3 className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:!text-gray-300">
+    <MessageCircle size={14} /> Citizen Testimony
+  </h3>
 
-            <div className="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-md p-6">
-              <h3 className="text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-4 flex items-center gap-2">
-                <MessageCircle size={14} /> Citizen Testimony
-              </h3>
-
-              <p className="text-slate-700 dark:text-gray-300 leading-relaxed text-sm italic border-l-4 border-green-200 dark:border-green-800 pl-4 py-1">
-                &ldquo;{report.description}&rdquo;
-              </p>
-            </div>
+  <p className="border-l-4 border-green-200 py-1 pl-4 text-sm italic leading-relaxed text-slate-700 dark:!border-green-700 dark:!text-gray-200">
+    &ldquo;{report.description}&rdquo;
+  </p>
+</div>
 
             <ReportTimeline
               report={report}

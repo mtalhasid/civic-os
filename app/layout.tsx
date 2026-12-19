@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Arvo, Geist } from "next/font/google";
 import AuthProvider from "@/components/auth/AuthProvider";
+import CivicAssistant from "@/components/global/CivicAssistant";
 import { QueryProvider } from "./providers";
 import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,7 @@ export default function RootLayout({
           <QueryProvider>
             <AuthProvider>
               {children}
+              <CivicAssistant />
               <Toaster position="top-right" richColors />
             </AuthProvider>
           </QueryProvider>

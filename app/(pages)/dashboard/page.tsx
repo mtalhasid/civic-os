@@ -560,7 +560,7 @@ export default async function DashboardPage({
           </section>
         )}
 
-      
+
 
         {/* Ward comparison */}
         <section className="space-y-6">

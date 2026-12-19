@@ -321,7 +321,7 @@ export default async function LeaderboardPage({
             )}
           </section>
 
-         
+
         </div>
       </main>
     </PageShell>
