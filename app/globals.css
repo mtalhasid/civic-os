@@ -75,6 +75,50 @@
     --text-green-dark: #15803d;
     --text-stats: #166534;
     --text-stats-label: #16a34a;
+        /* Report Status Colors - Light Theme */
+    --status-reported-text: #b91c1c;
+    --status-reported-bg: #fef2f2;
+    --status-reported-border: #fca5a5;
+
+    --status-assigned-text: #1d4ed8;
+    --status-assigned-bg: #eff6ff;
+    --status-assigned-border: #93c5fd;
+
+    --status-progress-text: #92400e;
+    --status-progress-bg: #fffbeb;
+    --status-progress-border: #fcd34d;
+
+    --status-verification-text: #7e22ce;
+    --status-verification-bg: #faf5ff;
+    --status-verification-border: #d8b4fe;
+
+    --status-fixed-text: #15803d;
+    --status-fixed-bg: #dcfce7;
+    --status-fixed-border: #86efac;
+
+    --status-reopened-text: #c2410c;
+    --status-reopened-bg: #fff7ed;
+    --status-reopened-border: #fdba74;
+
+    --status-rejected-text: #4b5563;
+    --status-rejected-bg: #f9fafb;
+    --status-rejected-border: #d1d5db;
+
+    /* Timeline Colors */
+    --timeline-active: #86efac;
+    --timeline-pending: #e5e7eb;
+    --timeline-done-bg: #16a34a;
+    --timeline-active-bg: #dcfce7;
+    --timeline-active-border: #16a34a;
+    --timeline-active-text: #15803d;
+    --timeline-pending-bg: #f3f4f6;
+    --timeline-pending-border: #d1d5db;
+    --timeline-pending-text: #6b7280;
+
+    /* Alert Colors */
+    --alert-text: #b91c1c;
+    --alert-bg: #fef2f2;
+    --alert-border: #fca5a5;
 
     /* Radius */
     --radius-sm: 6px;
@@ -128,6 +172,50 @@
     --text-green-dark: #86efac;
     --text-stats: #bbf7d0;
     --text-stats-label: #4ade80;
+        /* Report Status Colors - Dark Theme */
+    --status-reported-text: #fca5a5;
+    --status-reported-bg: #451a1a;
+    --status-reported-border: #991b1b;
+
+    --status-assigned-text: #93c5fd;
+    --status-assigned-bg: #172554;
+    --status-assigned-border: #1e40af;
+
+    --status-progress-text: #fcd34d;
+    --status-progress-bg: #422006;
+    --status-progress-border: #92400e;
+
+    --status-verification-text: #d8b4fe;
+    --status-verification-bg: #3b0764;
+    --status-verification-border: #7e22ce;
+
+    --status-fixed-text: #86efac;
+    --status-fixed-bg: #14532d;
+    --status-fixed-border: #166534;
+
+    --status-reopened-text: #fdba74;
+    --status-reopened-bg: #431407;
+    --status-reopened-border: #9a3412;
+
+    --status-rejected-text: #d1d5db;
+    --status-rejected-bg: #273449;
+    --status-rejected-border: #475569;
+
+    /* Timeline Colors */
+    --timeline-active: #166534;
+    --timeline-pending: #334155;
+    --timeline-done-bg: #16a34a;
+    --timeline-active-bg: #14532d;
+    --timeline-active-border: #22c55e;
+    --timeline-active-text: #86efac;
+    --timeline-pending-bg: #1e293b;
+    --timeline-pending-border: #475569;
+    --timeline-pending-text: #94a3b8;
+
+    /* Alert Colors */
+    --alert-text: #fca5a5;
+    --alert-bg: #451a1a;
+    --alert-border: #991b1b;
 
     --grey-900: #f1f5f9;
     --grey-800: #cbd5e1;

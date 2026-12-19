@@ -315,13 +315,17 @@ export default function NearbyCommunityExplorer() {
         zIndexOffset: 1000,
       })
         .bindPopup(`
-          <strong>Your current location</strong>
-          <p style="margin:5px 0;font-size:12px">
-            ${escapeHtml(placeName || "Address lookup in progress")}
-          </p>
-          <p style="margin:5px 0;font-size:12px">
-            Accuracy: ±${Math.round(location.accuracy)} metres
-          </p>
+          <div class="nearby-community-popup">
+            <strong class="nearby-community-popup-title">
+              Your current location
+            </strong>
+            <p class="nearby-community-popup-muted" style="margin:5px 0;font-size:12px">
+              ${escapeHtml(placeName || "Address lookup in progress")}
+            </p>
+            <p class="nearby-community-popup-muted" style="margin:5px 0;font-size:12px">
+              Accuracy: ±${Math.round(location.accuracy)} metres
+            </p>
+          </div>
         `)
         .addTo(markers);
 
@@ -370,8 +374,10 @@ export default function NearbyCommunityExplorer() {
 
       L.marker([place.latitude, place.longitude], { icon })
         .bindPopup(`
-          <div style="font-family:Arial,sans-serif;min-width:140px">
-            <strong>${escapeHtml(place.name)}</strong>
+          <div class="nearby-community-popup" style="font-family:Arial,sans-serif;min-width:140px">
+            <strong class="nearby-community-popup-title">
+              ${escapeHtml(place.name)}
+            </strong>
             <p style="
               margin:5px 0 0;
               color:${style.color};
@@ -382,7 +388,7 @@ export default function NearbyCommunityExplorer() {
             </p>
             ${
               place.address
-                ? `<p style="margin:5px 0 0;font-size:12px;color:#64748b">${escapeHtml(place.address)}</p>`
+                ? `<p class="nearby-community-popup-muted" style="margin:5px 0 0;font-size:12px">${escapeHtml(place.address)}</p>`
                 : ""
             }
           </div>
@@ -403,24 +409,24 @@ export default function NearbyCommunityExplorer() {
   }, [location, places, placeName]);
 
   return (
-    <section className="space-y-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+    <section className="space-y-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-colors duration-200 dark:border-slate-700 dark:bg-[#111c31] sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="mb-2 flex items-center gap-2">
-            <div className="rounded-xl bg-green-50 p-2 text-green-600">
+            <div className="rounded-xl bg-green-50 p-2 text-green-600 dark:bg-emerald-950 dark:text-emerald-400">
               <Crosshair size={20} />
             </div>
 
-            <span className="text-xs font-bold tracking-wider text-green-700">
+            <span className="text-xs font-bold tracking-wider text-green-700 dark:text-emerald-400">
               COMMUNITY EXPLORER
             </span>
           </div>
 
-          <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">
             Explore places near you
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-500 dark:text-slate-300">
             Discover nearby community facilities directly on the map.
           </p>
         </div>
@@ -429,7 +435,7 @@ export default function NearbyCommunityExplorer() {
           type="button"
           onClick={findMyLocation}
           disabled={loadingLocation || loadingPlaces}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111c31] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loadingLocation || loadingPlaces ? (
             <RefreshCw size={17} className="animate-spin" />
@@ -448,36 +454,36 @@ export default function NearbyCommunityExplorer() {
       </div>
 
       {location && (
-        <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+        <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4 dark:border-blue-900 dark:bg-blue-950/40">
           <div className="flex items-start gap-3">
-            <div className="rounded-lg bg-blue-100 p-2 text-blue-700">
+            <div className="rounded-lg bg-blue-100 p-2 text-blue-700 dark:bg-blue-900/70 dark:text-blue-300">
               <MapPin size={19} />
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-blue-900">
+              <p className="text-sm font-semibold text-blue-900 dark:text-blue-200">
                 Your current location
               </p>
 
-              <p className="mt-1 text-sm font-semibold text-blue-900">
+              <p className="mt-1 text-sm font-semibold text-blue-900 dark:text-white">
                 {loadingAddress
                   ? "Finding your area..."
                   : placeName || "Address name unavailable"}
               </p>
 
-              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-blue-700">
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
                 GPS coordinates
               </p>
 
-              <p className="mt-1 break-all font-mono text-xs text-blue-800">
+              <p className="mt-1 break-all font-mono text-xs text-blue-800 dark:text-blue-200">
                 Latitude: {location.latitude.toFixed(7)}
               </p>
 
-              <p className="mt-1 break-all font-mono text-xs text-blue-800">
+              <p className="mt-1 break-all font-mono text-xs text-blue-800 dark:text-blue-200">
                 Longitude: {location.longitude.toFixed(7)}
               </p>
 
-              <p className="mt-2 text-xs text-blue-700">
+              <p className="mt-2 text-xs text-blue-700 dark:text-blue-300">
                 GPS accuracy: approximately ±
                 {Math.round(location.accuracy)} metres
               </p>
@@ -487,29 +493,30 @@ export default function NearbyCommunityExplorer() {
       )}
 
       {error && !error.toLowerCase().includes("nearby places") && (
-  <div className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">
-    <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-    <p>{error}</p>
-  </div>
-)}
-      <div className="relative overflow-hidden rounded-2xl border border-gray-200">
+        <div className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-300">
+          <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+          <p>{error}</p>
+        </div>
+      )}
+
+      <div className="relative overflow-hidden rounded-2xl border border-gray-200 dark:border-slate-700">
         <div
           ref={mapElement}
           className="h-[420px] w-full sm:h-[550px] lg:h-[650px]"
         />
 
         {!location && (
-          <div className="absolute inset-0 z-[400] flex items-center justify-center bg-white/75 p-6 text-center backdrop-blur-[2px]">
+          <div className="absolute inset-0 z-[400] flex items-center justify-center bg-white/75 p-6 text-center backdrop-blur-[2px] dark:bg-[#0b1120]/80">
             <div className="max-w-sm">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-green-50 text-green-600">
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-green-50 text-green-600 dark:bg-emerald-950 dark:text-emerald-400">
                 <LocateFixed size={27} />
               </div>
 
-              <p className="font-semibold text-gray-900">
+              <p className="font-semibold text-gray-900 dark:text-white">
                 Discover your neighbourhood
               </p>
 
-              <p className="mt-2 text-sm leading-6 text-gray-500">
+              <p className="mt-2 text-sm leading-6 text-gray-500 dark:text-slate-300">
                 Allow location access to see your current position and nearby
                 community facilities.
               </p>
@@ -518,10 +525,100 @@ export default function NearbyCommunityExplorer() {
         )}
       </div>
 
-      <p className="text-center text-[11px] text-gray-400">
+      <p className="text-center text-[11px] text-gray-400 dark:text-slate-400">
         Map data © OpenStreetMap contributors. GPS accuracy depends on your
         device and location settings.
       </p>
+
+      <style jsx global>{`
+        .leaflet-container .leaflet-control-zoom {
+          border: 1px solid #e2e8f0 !important;
+          border-radius: 10px !important;
+          overflow: hidden;
+          box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2) !important;
+        }
+
+        .leaflet-container .leaflet-control-zoom a {
+          background: #ffffff !important;
+          color: #1e293b !important;
+          border-bottom: 1px solid #e2e8f0 !important;
+        }
+
+        .leaflet-container .leaflet-control-zoom a:hover {
+          background: #f1f5f9 !important;
+          color: #0f172a !important;
+        }
+
+        .leaflet-container .leaflet-control-zoom a:last-child {
+          border-bottom: none !important;
+        }
+
+        .leaflet-container .leaflet-popup-content-wrapper,
+        .leaflet-container .leaflet-popup-tip {
+          background: #ffffff !important;
+          color: #1e293b !important;
+          border: 1px solid #e2e8f0;
+        }
+
+        .leaflet-container .leaflet-popup-content {
+          color: #1e293b !important;
+          margin: 12px 14px;
+        }
+
+        .leaflet-container .nearby-community-popup-title {
+          color: #0f172a !important;
+        }
+
+        .leaflet-container .nearby-community-popup-muted {
+          color: #64748b !important;
+        }
+
+        .leaflet-container .leaflet-popup-close-button {
+          color: #64748b !important;
+        }
+
+        .dark .leaflet-container .leaflet-control-zoom {
+          border-color: #334155 !important;
+        }
+
+        .dark .leaflet-container .leaflet-control-zoom a {
+          background: #111c31 !important;
+          color: #f8fafc !important;
+          border-color: #334155 !important;
+        }
+
+        .dark .leaflet-container .leaflet-control-zoom a:hover {
+          background: #1e293b !important;
+          color: #ffffff !important;
+        }
+
+        .dark .leaflet-container .leaflet-popup-content-wrapper,
+        .dark .leaflet-container .leaflet-popup-tip {
+          background: #111c31 !important;
+          color: #f8fafc !important;
+          border-color: #334155 !important;
+        }
+
+        .dark .leaflet-container .leaflet-popup-content {
+          color: #f8fafc !important;
+        }
+
+        .dark .leaflet-container .nearby-community-popup-title {
+          color: #f8fafc !important;
+        }
+
+        .dark .leaflet-container .nearby-community-popup-muted {
+          color: #cbd5e1 !important;
+        }
+
+        .dark .leaflet-container .leaflet-popup-close-button {
+          color: #cbd5e1 !important;
+        }
+
+        .dark .leaflet-container .leaflet-popup-close-button:hover {
+          color: #ffffff !important;
+        }
+      `}</style>
     </section>
   );
 }

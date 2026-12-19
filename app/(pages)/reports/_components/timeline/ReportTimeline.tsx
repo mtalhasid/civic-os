@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -32,15 +33,20 @@ import {
 } from "@/lib/reports/timeline";
 
 const STATUS_PILL: Record<string, string> = {
-  REPORTED: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  ASSIGNED: "border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400",
-  IN_PROGRESS: "border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400",
+  REPORTED:
+    "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  ASSIGNED:
+    "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-300",
+  IN_PROGRESS:
+    "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-300",
   RESOLVED_PENDING_VERIFICATION:
-    "border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400",
+    "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-300",
   CONFIRMED_FIXED:
-    "border-green-500/40 bg-green-500/15 text-green-700 dark:text-green-300",
-  REOPENED: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  REJECTED: "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400",
+    "border-green-500/40 bg-green-500/15 text-green-800 dark:text-green-200",
+  REOPENED:
+    "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  REJECTED:
+    "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
 };
 
 const ROLE_LABEL: Record<TimelineActorType, string> = {
@@ -52,17 +58,21 @@ const ROLE_LABEL: Record<TimelineActorType, string> = {
 
 function useNow(intervalMs = 1000): number | null {
   const [now, setNow] = useState<number | null>(null);
+
   useEffect(() => {
     const tick = () => {
       if (!document.hidden) setNow(Date.now());
     };
+
     const initial = setTimeout(tick, 0);
     const id = setInterval(tick, intervalMs);
+
     return () => {
       clearTimeout(initial);
       clearInterval(id);
     };
   }, [intervalMs]);
+
   return now;
 }
 
@@ -84,7 +94,7 @@ function Avatar({
 }) {
   const dim = size === "md" ? "w-10 h-10" : "w-6 h-6";
   const iconSize = size === "md" ? 17 : 11;
-  const base = `${dim} rounded-full flex items-center justify-center font-bold overflow-hidden shrink-0`;
+  const base = `${dim} flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold`;
 
   if (actor.type === "department") {
     return (
@@ -99,13 +109,13 @@ function Avatar({
   if (actor.imageUrl) {
     return (
       <div
-        className={`${base} bg-slate-200 dark:bg-gray-700 ring-2 ring-[var(--surface)]`}
+        className={`${base} bg-slate-200 ring-2 ring-[var(--surface)] dark:bg-slate-700`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={actor.imageUrl}
           alt={actor.name}
-          className="w-full h-full object-cover"
+          className="h-full w-full object-cover"
         />
       </div>
     );
@@ -114,7 +124,7 @@ function Avatar({
   if (actor.type === "citizen") {
     return (
       <div
-        className={`${base} bg-green-500/10 text-green-600 dark:text-green-400 ring-2 ring-[var(--surface)]`}
+        className={`${base} bg-green-500/10 text-green-700 ring-2 ring-[var(--surface)] dark:text-green-300`}
       >
         <span className={size === "md" ? "text-sm" : "text-[10px]"}>
           {initials(actor.name) || "C"}
@@ -126,7 +136,7 @@ function Avatar({
   if (actor.type === "mla") {
     return (
       <div
-        className={`${base} bg-violet-500/10 text-violet-600 dark:text-violet-400 ring-2 ring-[var(--surface)]`}
+        className={`${base} bg-violet-500/10 text-violet-700 ring-2 ring-[var(--surface)] dark:text-violet-300`}
       >
         <Landmark size={iconSize} />
       </div>
@@ -152,19 +162,23 @@ function ActiveClock({
   if (!clock || !clock.endsAt) {
     return (
       <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
-        <Clock3 size={14} /> No active clock
+        <Clock3 size={14} />
+        No active clock
       </div>
     );
   }
 
   if (now === null) {
-    return <div className="h-12 rounded-xl bg-[var(--surface-muted)] animate-pulse" />;
+    return (
+      <div className="h-12 animate-pulse rounded-xl bg-[var(--surface-muted)]" />
+    );
   }
 
   const endsMs = new Date(clock.endsAt).getTime();
   const startedMs = clock.startedAt
     ? new Date(clock.startedAt).getTime()
     : endsMs - clock.windowMs;
+
   const remaining = endsMs - now;
   const total = Math.max(endsMs - startedMs, 1);
   const fraction = Math.min(Math.max(remaining / total, 0), 1);
@@ -174,18 +188,18 @@ function ActiveClock({
 
   const tone = overdue
     ? {
-        icon: "bg-red-500/10 text-red-600 dark:text-red-400",
+        icon: "bg-red-500/10 text-red-700 dark:text-red-300",
         bar: "bg-red-500",
-        text: "text-red-600 dark:text-red-400",
+        text: "text-red-700 dark:text-red-300",
       }
     : atRisk
       ? {
-          icon: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+          icon: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
           bar: "bg-amber-500",
-          text: "text-amber-600 dark:text-amber-400",
+          text: "text-amber-700 dark:text-amber-300",
         }
       : {
-          icon: "bg-green-500/10 text-green-600 dark:text-green-400",
+          icon: "bg-green-500/10 text-green-700 dark:text-green-300",
           bar: "bg-green-500",
           text: "text-[var(--text-heading)]",
         };
@@ -197,16 +211,19 @@ function ActiveClock({
       >
         {overdue ? <AlertTriangle size={18} /> : <Timer size={18} />}
       </div>
+
       <div className="min-w-0 flex-1">
         <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
           {clock.label}
         </p>
+
         <p
-          className={`text-base font-bold tabular-nums leading-tight ${tone.text}`}
+          className={`text-base font-bold leading-tight tabular-nums ${tone.text}`}
         >
           {overdue && "Overdue by "}
           {parts.d}d {parts.h}h {parts.m}m {parts.s}s
         </p>
+
         <div className="mt-1.5 h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-[var(--surface-muted)]">
           <div
             className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${tone.bar}`}
@@ -246,7 +263,7 @@ function EventCard({
   return (
     <li className="relative grid grid-cols-[44px_minmax(0,1fr)] gap-3 pb-5 last:pb-0 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-4">
       <span
-        className={`absolute left-[21px] top-0 bottom-0 w-0 border-l-2 sm:left-[25px] ${
+        className={`absolute bottom-0 left-[21px] top-0 w-0 border-l-2 sm:left-[25px] ${
           isDanger
             ? "border-red-500/50"
             : isRestart
@@ -255,17 +272,19 @@ function EventCard({
         }`}
         aria-hidden="true"
       />
+
       <div className="relative z-10 flex flex-col items-center pt-1">
         <Avatar actor={event.actor} />
+
         <span
           className={`mt-1.5 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
             event.actor.type === "mla"
-              ? "bg-violet-600 text-white border-violet-600 dark:bg-violet-500 dark:border-violet-500"
+              ? "border-violet-600 bg-violet-600 text-white dark:border-violet-500 dark:bg-violet-500"
               : event.actor.type === "department"
-                ? "bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:border-sky-500"
+                ? "border-sky-700 bg-sky-700 text-white dark:border-sky-500 dark:bg-sky-600"
                 : event.actor.type === "citizen"
-                  ? "bg-green-700 text-white border-green-700 dark:bg-green-600 dark:border-green-600"
-                  : "bg-slate-600 text-white border-slate-600 dark:bg-slate-500 dark:border-slate-500"
+                  ? "border-green-700 bg-green-700 text-white dark:border-green-600 dark:bg-green-600"
+                  : "border-slate-600 bg-slate-600 text-white dark:border-slate-500 dark:bg-slate-500"
           }`}
         >
           {ROLE_LABEL[event.actor.type]}
@@ -273,20 +292,22 @@ function EventCard({
       </div>
 
       <article
-        className={`relative min-w-0 rounded-xl border ${accentBorder(event.accent)} bg-[var(--surface)] p-4 shadow-sm sm:p-5`}
+        className={`relative min-w-0 rounded-xl border bg-[var(--surface)] p-4 shadow-sm transition-colors sm:p-5 ${accentBorder(event.accent)}`}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {isDanger && (
-              <span className="inline-flex items-center rounded-md border border-red-500/20 bg-red-500/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+              <span className="inline-flex items-center rounded-md border border-red-500/20 bg-red-500/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-red-700 dark:text-red-300">
                 Attention
               </span>
             )}
+
             {isRestart && (
-              <span className="inline-flex items-center rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              <span className="inline-flex items-center rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                 Restart
               </span>
             )}
+
             {event.chips.map((chip) => (
               <span
                 key={chip}
@@ -296,6 +317,7 @@ function EventCard({
               </span>
             ))}
           </div>
+
           <p className="shrink-0 text-[10px] font-medium tabular-nums text-[var(--text-muted)]">
             {formatRelative(event.occurredAt, nowMs)}
           </p>
@@ -304,6 +326,7 @@ function EventCard({
         <h4 className="mt-2.5 text-sm font-bold leading-snug text-[var(--text-heading)] sm:text-[15px]">
           {event.title}
         </h4>
+
         <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--text-body)]">
           {event.description}
         </p>
@@ -311,15 +334,18 @@ function EventCard({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <Avatar actor={event.actor} size="sm" />
+
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-[var(--text-heading)]">
                 {event.actor.name}
               </p>
+
               <p className="text-[10px] font-medium text-[var(--text-muted)]">
                 {ROLE_LABEL[event.actor.type]}
               </p>
             </div>
           </div>
+
           <p className="text-[10px] font-medium tabular-nums text-[var(--text-muted)]">
             {formatExact(event.occurredAt)}
           </p>
@@ -329,7 +355,7 @@ function EventCard({
           <button
             type="button"
             onClick={() => onPhoto(event.photoUrl!)}
-            className="mt-4 flex w-full items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2 text-left transition-colors hover:bg-[var(--surface-hover)] sm:w-auto"
+            className="mt-4 flex w-full items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2 text-left transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] sm:w-auto"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -337,6 +363,7 @@ function EventCard({
               alt={`${event.title} photo`}
               className="h-14 w-16 rounded-md object-cover"
             />
+
             <span className="pr-3 text-xs font-semibold text-[var(--text-body)]">
               <Camera size={13} className="mr-1.5 inline" />
               View attached photo
@@ -367,21 +394,26 @@ function ConnectorRow({
   return (
     <li className="relative grid grid-cols-[44px_minmax(0,1fr)] gap-3 pb-5 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-4">
       <span
-        className={`absolute left-[21px] top-0 bottom-0 w-0 border-l-2 sm:left-[25px] ${lineClass}`}
+        className={`absolute bottom-0 left-[21px] top-0 w-0 border-l-2 sm:left-[25px] ${lineClass}`}
         aria-hidden="true"
       />
+
       <div />
+
       <div>
         {isWaiting && connector.clock ? (
           <div className="flex items-center gap-2 rounded-lg border border-green-500/20 bg-green-500/5 px-3 py-2">
-            <Timer size={13} className="shrink-0 text-green-600 dark:text-green-400" />
+            <Timer
+              size={13}
+              className="shrink-0 text-green-700 dark:text-green-300"
+            />
             <WaitingLabel clock={connector.clock} now={now} />
           </div>
         ) : connector.label ? (
           <div
             className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
               isOverdue
-                ? "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400"
+                ? "border-red-500/20 bg-red-500/10 text-red-700 dark:text-red-300"
                 : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-body)]"
             }`}
           >
@@ -402,15 +434,23 @@ function WaitingLabel({
   now: number | null;
 }) {
   if (now === null || !clock.endsAt) {
-    return <span className="text-xs font-semibold text-[var(--text-body)]">{clock.label}</span>;
+    return (
+      <span className="text-xs font-semibold text-[var(--text-body)]">
+        {clock.label}
+      </span>
+    );
   }
+
   const remaining = new Date(clock.endsAt).getTime() - now;
   const parts = formatClockParts(Math.abs(remaining));
   const overdue = remaining < 0;
+
   return (
     <span
       className={`text-xs font-semibold tabular-nums ${
-        overdue ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-300"
+        overdue
+          ? "text-red-700 dark:text-red-300"
+          : "text-green-800 dark:text-green-300"
       }`}
     >
       {clock.label}:{" "}
@@ -440,9 +480,11 @@ export default function ReportTimeline({
   const enrichedReport = useMemo(() => {
     const isReporter =
       !!report.createdBy.id && report.createdBy.id === sessionUser?.id;
+
     if (!isReporter || report.citizenPhotoUrl || !sessionUser?.image) {
       return report;
     }
+
     return { ...report, citizenPhotoUrl: sessionUser.image };
   }, [report, sessionUser]);
 
@@ -459,12 +501,13 @@ export default function ReportTimeline({
   if (!model) {
     return (
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
-        <div className="h-5 w-44 rounded-lg bg-[var(--surface-muted)] animate-pulse" />
+        <div className="h-5 w-44 animate-pulse rounded-lg bg-[var(--surface-muted)]" />
+
         <div className="mt-4 space-y-4">
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-24 rounded-xl bg-[var(--surface-muted)] animate-pulse"
+              className="h-24 animate-pulse rounded-xl bg-[var(--surface-muted)]"
             />
           ))}
         </div>
@@ -476,60 +519,74 @@ export default function ReportTimeline({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+      {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-500/10 text-green-600 dark:text-green-400">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-500/10 text-green-700 dark:text-green-300">
             <Clock3 size={17} />
           </div>
+
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-[var(--text-heading)]">
               Event timeline
             </h3>
+
             <p className="text-[11px] text-[var(--text-muted)]">
               {eventCount} {eventCount === 1 ? "event" : "events"} recorded
             </p>
           </div>
         </div>
+
         <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${STATUS_PILL[model.statusKey] ?? STATUS_PILL.REPORTED}`}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
+            STATUS_PILL[model.statusKey] ?? STATUS_PILL.REPORTED
+          }`}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-current" />
           {model.statusLabel}
         </span>
       </div>
 
+      {/* Report age and active clock */}
       <div className="grid grid-cols-1 gap-px border-b border-[var(--border)] bg-[var(--border)] sm:grid-cols-2">
         <div className="bg-[var(--surface)] px-5 py-4">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
             Report age
           </p>
+
           <p className="mt-1 text-2xl font-bold tracking-tight text-[var(--text-heading)] tabular-nums">
             {formatDurationShort(model.reportAgeMs)}
           </p>
         </div>
+
         <div className="flex items-center bg-[var(--surface)] px-5 py-4">
           <ActiveClock clock={model.clock} now={now} />
         </div>
       </div>
 
+      {/* Activity history */}
       <div className="bg-[var(--surface)] px-4 py-6 sm:px-6">
         <div className="mb-5 flex items-center justify-between">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
             Activity history
           </p>
+
           <p className="text-[11px] font-medium text-[var(--text-muted)]">
             {eventCount} events
           </p>
         </div>
+
         <ol>
           {model.events.map((event, index) => {
             const connector =
               index > 0 ? model.connectors[index] ?? null : null;
+
             return (
               <Fragment key={event.id}>
                 {connector && connector.variant !== "waiting" && (
                   <ConnectorRow connector={connector} now={now} />
                 )}
+
                 <EventCard
                   event={event}
                   nowMs={nowMs}
@@ -538,10 +595,15 @@ export default function ReportTimeline({
               </Fragment>
             );
           })}
+
           {model.connectors
             .filter((c) => c.variant === "waiting")
             .map((connector) => (
-              <ConnectorRow key={connector.id} connector={connector} now={now} />
+              <ConnectorRow
+                key={connector.id}
+                connector={connector}
+                now={now}
+              />
             ))}
         </ol>
 
@@ -549,8 +611,9 @@ export default function ReportTimeline({
           <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3">
             <Undo2
               size={15}
-              className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"
+              className="mt-0.5 shrink-0 text-amber-700 dark:text-amber-300"
             />
+
             <p className="text-xs font-medium leading-5 text-[var(--text-body)]">
               Citizen reopened this report. It has looped back to{" "}
               {model.departmentName} for another attempt.
@@ -559,18 +622,21 @@ export default function ReportTimeline({
         )}
       </div>
 
+      {/* Photo lightbox */}
       {lightboxImage && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
           onClick={closeLightbox}
         >
           <button
-            className="absolute right-4 top-4 rounded-full p-2 text-white transition-colors hover:bg-white/10"
+            type="button"
+            className="absolute right-4 top-4 rounded-full p-2 text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             onClick={closeLightbox}
             aria-label="Close photo"
           >
             <XCircle size={26} />
           </button>
+
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={lightboxImage}

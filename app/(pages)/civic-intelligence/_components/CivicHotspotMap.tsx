@@ -189,11 +189,13 @@ export default function CivicHotspotMap({
     }
   }, [reports, hotspots, selectedHotspot, onSelectHotspot]);
 
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-      <div className="absolute left-3 top-3 z-[500] rounded-xl border border-gray-100 bg-white/95 px-3 py-2 shadow-sm backdrop-blur">
-        <p className="text-xs font-bold text-gray-800">Civic density map</p>
-        <p className="mt-0.5 text-[10px] text-gray-500">
+    return (
+    <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-white">
+      <div className="absolute left-3 top-3 z-[500] rounded-xl border border-gray-100 bg-white/95 px-3 py-2 shadow-sm backdrop-blur dark:border-gray-200 dark:bg-white/95">
+        <p className="text-xs font-bold text-black">
+          Civic density map
+        </p>
+        <p className="mt-0.5 text-[10px] text-gray-700">
           Complaint concentration and severity
         </p>
       </div>
@@ -203,8 +205,8 @@ export default function CivicHotspotMap({
         className="h-[360px] w-full sm:h-[450px] lg:h-[540px]"
       />
 
-      <div className="flex flex-wrap items-center gap-4 border-t border-gray-100 bg-white px-4 py-3">
-        <div className="flex items-center gap-2 text-xs text-gray-600">
+      <div className="flex flex-wrap items-center gap-4 border-t border-gray-100 bg-white px-4 py-3 dark:border-gray-200 dark:bg-white">
+        <div className="flex items-center gap-2 text-xs text-black">
           <span className="h-3 w-3 rounded-full bg-red-500" />
           Critical hotspot
         </div>
