@@ -280,7 +280,7 @@ export default function IssueDetailClient({
             <div className="min-w-0 flex-1">
 
               <div className="mb-0.5 flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-300">
                   {report.id.slice(0, 8).toUpperCase()}
                 </span>
 
@@ -794,7 +794,7 @@ export default function IssueDetailClient({
                   className="flex gap-2"
                 >
                   <input
-                    className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-green-400 focus:ring-2 focus:ring-green-500/10 dark:border-[#293b2e] dark:bg-[#17231a] dark:text-white dark:placeholder:text-slate-400 dark:focus:border-green-600"
+                    className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-green-400 focus:ring-2 focus:ring-green-500/10 dark:border-[#293b2e] dark:bg-[#17231a] dark:text-white dark:placeholder:text-slate-300 dark:focus:border-green-600"
                     placeholder="Add a comment..."
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}

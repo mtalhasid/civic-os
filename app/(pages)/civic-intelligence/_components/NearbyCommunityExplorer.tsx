@@ -525,7 +525,7 @@ export default function NearbyCommunityExplorer() {
         )}
       </div>
 
-      <p className="text-center text-[11px] text-gray-400 dark:text-slate-400">
+      <p className="text-center text-[11px] text-gray-400 dark:text-slate-300">
         Map data © OpenStreetMap contributors. GPS accuracy depends on your
         device and location settings.
       </p>

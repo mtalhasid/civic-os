@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useRef, useEffect } from "react";
@@ -23,7 +24,7 @@ function categoryColor(category: string) {
   if (cat.includes("WATER") || cat.includes("FLOOD")) return "#3b82f6";
   if (cat.includes("LIGHT") || cat.includes("TRAFFIC")) return "#eab308";
   if (cat.includes("ANIMAL") || cat.includes("DOG")) return "#8b5cf6";
-  return "#10b981"; 
+  return "#10b981";
 }
 
 function getCategoryLabel(category: string) {
@@ -39,10 +40,9 @@ function getCategoryLabel(category: string) {
 }
 
 function createCategoryIcon(category: string, isSelected: boolean) {
-  const bg = isSelected ? "#111827" : categoryColor(category); 
+  const bg = isSelected ? "#111827" : categoryColor(category);
   const scale = isSelected ? 1.4 : 1;
   const size = 16;
-  const label = getCategoryLabel(category);
 
   return L.divIcon({
     className: "custom-report-icon",
@@ -69,28 +69,38 @@ function createCategoryIcon(category: string, isSelected: boolean) {
 
 function MapInvalidate({ isFullScreen }: { isFullScreen: boolean }) {
   const map = useMap();
+
   useEffect(() => {
-    
     setTimeout(() => map.invalidateSize(), 150);
     setTimeout(() => map.invalidateSize(), 350);
   }, [isFullScreen, map]);
+
   return null;
 }
 
-export default function ReportsGlobalMap({ reports }: { reports: GlobalMapReport[] }) {
+export default function ReportsGlobalMap({
+  reports,
+}: {
+  reports: GlobalMapReport[];
+}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isFullScreen, setIsFullScreen] = useState(false);
 
   useEffect(() => {
-    const handleFullscreenChange = () => setIsFullScreen(!!document.fullscreenElement);
+    const handleFullscreenChange = () =>
+      setIsFullScreen(!!document.fullscreenElement);
+
     document.addEventListener("fullscreenchange", handleFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+
+    return () =>
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
 
   const toggleFullScreen = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
     if (!document.fullscreenElement && containerRef.current) {
       containerRef.current.requestFullscreen().catch((err) => console.error(err));
     } else if (document.fullscreenElement) {
@@ -98,7 +108,10 @@ export default function ReportsGlobalMap({ reports }: { reports: GlobalMapReport
     }
   };
 
-  const selected = useMemo(() => reports.find((r) => r.id === selectedId) ?? null, [reports, selectedId]);
+  const selected = useMemo(
+    () => reports.find((r) => r.id === selectedId) ?? null,
+    [reports, selectedId]
+  );
 
   const center = useMemo<[number, number]>(() => {
     if (selected) return [selected.latitude, selected.longitude];
@@ -109,22 +122,25 @@ export default function ReportsGlobalMap({ reports }: { reports: GlobalMapReport
   if (!reports.length) {
     return (
       <div className="w-full h-full bg-green-50 flex items-center justify-center min-h-[400px]">
-        <p className="text-gray-500 font-bold">No reports with location data yet.</p>
+        <p className="text-gray-500 dark:text-gray-800 font-bold">
+          No reports with location data yet.
+        </p>
       </div>
     );
   }
 
   return (
-    <div 
-      ref={containerRef} 
+    <div
+      ref={containerRef}
       className={`relative w-full overflow-hidden transition-all duration-300 bg-white ${
         isFullScreen ? "h-screen" : "h-full min-h-[400px]"
-      }`} 
+      }`}
     >
+      {/* Fullscreen button */}
       <div className="absolute top-6 right-6 z-[400]">
         <button
           onClick={toggleFullScreen}
-          className="flex items-center gap-2 px-4 py-2 bg-white/95 backdrop-blur-xl rounded-md  border border-white/20 text-gray-900 font-bold text-[10px] hover:scale-105 transition-all active:scale-95 uppercase tracking-widest"
+          className="flex items-center gap-2 px-4 py-2 bg-white/95 backdrop-blur-xl rounded-md border border-white/20 text-gray-900 font-bold text-[10px] hover:scale-105 transition-all active:scale-95 uppercase tracking-widest"
         >
           {isFullScreen ? (
             <>
@@ -138,25 +154,37 @@ export default function ReportsGlobalMap({ reports }: { reports: GlobalMapReport
         </button>
       </div>
 
-      <div className="absolute bottom-3 lg:bottom-6 left-3 lg:left-[80px] z-[1000] max-w-[calc(100%-1.5rem)] bg-white/95 backdrop-blur-xl  rounded-md p-2.5 lg:p-3 border border-gray-100 flex flex-col gap-1 pointer-events-auto">
-        <h4 className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">Issue Types</h4>
-        {["ROAD", "GARBAGE", "WATER", "LIGHT", "ANIMAL", "OTHER"].map((cat) => (
-          <div key={cat} className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full  border border-white" style={{ backgroundColor: categoryColor(cat) }} />
-            <span className="text-[10px] font-bold text-gray-700">{getCategoryLabel(cat)}</span>
-          </div>
-        ))}
+      {/* Issue legend */}
+      <div className="absolute bottom-3 lg:bottom-6 left-3 lg:left-[80px] z-[1000] max-w-[calc(100%-1.5rem)] bg-white/95 backdrop-blur-xl rounded-md p-2.5 lg:p-3 border border-gray-100 flex flex-col gap-1 pointer-events-auto">
+        <h4 className="text-[9px] font-bold text-gray-400 dark:text-gray-700 uppercase tracking-widest mb-1">
+          Issue Types
+        </h4>
+
+        {["ROAD", "GARBAGE", "WATER", "LIGHT", "ANIMAL", "OTHER"].map(
+          (cat) => (
+            <div key={cat} className="flex items-center gap-2">
+              <div
+                className="w-2.5 h-2.5 rounded-full border border-white"
+                style={{ backgroundColor: categoryColor(cat) }}
+              />
+              <span className="text-[10px] font-bold text-gray-700 dark:text-gray-900">
+                {getCategoryLabel(cat)}
+              </span>
+            </div>
+          )
+        )}
       </div>
 
-      <MapContainer 
-        center={center} 
-        zoom={11} 
-        style={{ height: "100%", width: "100%" }} 
+      <MapContainer
+        center={center}
+        zoom={11}
+        style={{ height: "100%", width: "100%" }}
         scrollWheelZoom
         zoomControl={false}
         attributionControl={false}
       >
         <MapInvalidate isFullScreen={isFullScreen} />
+
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -166,15 +194,24 @@ export default function ReportsGlobalMap({ reports }: { reports: GlobalMapReport
           <Marker
             key={report.id}
             position={[report.latitude, report.longitude]}
-            icon={createCategoryIcon(report.category, selectedId === report.id)}
+            icon={createCategoryIcon(
+              report.category,
+              selectedId === report.id
+            )}
             eventHandlers={{
               click: () => setSelectedId(report.id),
             }}
           >
             <Popup>
-              <div className="p-2 min-w-[150px]">
-                <h3 className="font-bold text-sm mb-1">{report.title}</h3>
-                <p className="text-xs text-gray-500 mb-2">{report.areaName}</p>
+              <div className="p-2 min-w-[150px] text-gray-900">
+                <h3 className="font-bold text-sm mb-1 text-gray-900">
+                  {report.title}
+                </h3>
+
+                <p className="text-xs text-gray-600 mb-2">
+                  {report.areaName}
+                </p>
+
                 <Link
                   href={`/reports/${report.id}`}
                   className="text-xs font-bold text-green-600 hover:underline"

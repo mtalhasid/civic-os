@@ -152,6 +152,8 @@ export default function SmartRouteMap({
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 19,
+        className: "smart-route-base-tiles",
+        keepBuffer: 4,
       }).addTo(instance);
 
       instance.setView([17.385, 78.4867], 12);
@@ -480,7 +482,7 @@ export default function SmartRouteMap({
               <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-gray-900 dark:text-white">
                 Map legend
               </p>
-              <p className="text-[9px] text-gray-500 dark:text-slate-300">
+              <p className="text-[9px] text-gray-500 dark:text-slate-200">
                 City issue categories
               </p>
             </div>
@@ -536,6 +538,34 @@ export default function SmartRouteMap({
 
       {/* Leaflet controls and popup theme */}
       <style jsx global>{`
+        /* Keep OpenStreetMap tiles and geographic labels visible */
+        .smart-route-map .leaflet-container {
+          background: #e5e7eb !important;
+        }
+
+        .smart-route-map .leaflet-tile-pane {
+          opacity: 1 !important;
+          visibility: visible !important;
+        }
+
+        .smart-route-map .smart-route-base-tiles {
+          opacity: 1 !important;
+          filter: none !important;
+          visibility: visible !important;
+        }
+
+        .dark .smart-route-map .smart-route-base-tiles {
+          opacity: 1 !important;
+          filter: none !important;
+          visibility: visible !important;
+        }
+
+        .smart-route-map .leaflet-tile {
+          opacity: 1 !important;
+          filter: none !important;
+          visibility: visible !important;
+        }
+
         .smart-route-map .leaflet-control-zoom {
           border: 1px solid var(--border) !important;
           border-radius: 10px !important;

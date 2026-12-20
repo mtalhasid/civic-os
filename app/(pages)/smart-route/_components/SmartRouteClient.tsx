@@ -59,6 +59,7 @@ interface FlaggedComplaint {
 }
 
 interface RouteResult {
+  routeId: string;
   source: string;
   destination: string;
   routePoints: [number, number][];
@@ -70,12 +71,14 @@ interface RouteResult {
   summary: string;
 }
 
+type RouteOption = RouteResult;
+
 type Step = "routing" | "analyzing" | "summarizing";
 
 const STEP_LABELS: Record<Step, string> = {
-  routing: "Calculating optimal route...",
+  routing: "Calculating alternative routes...",
   analyzing: "Cross-checking civic complaints...",
-  summarizing: "Generating safety summary...",
+  summarizing: "Generating safety summaries...",
 };
 
 const PROCESS_STEPS: Step[] = [
@@ -97,6 +100,10 @@ export default function SmartRouteClient() {
   const [activeStep, setActiveStep] = useState<Step | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RouteResult | null>(null);
+  const [routeOptions, setRouteOptions] = useState<RouteOption[]>([]);
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(
+    null
+  );
   const [allReports, setAllReports] = useState<Report[]>([]);
   const [expandedHazard, setExpandedHazard] = useState<string | null>(null);
 
@@ -127,9 +134,12 @@ export default function SmartRouteClient() {
       setLoading(true);
       setError(null);
       setResult(null);
+      setRouteOptions([]);
+      setSelectedRouteId(null);
       setExpandedHazard(null);
 
       try {
+        // STEP 1: Calculate available routes.
         setActiveStep("routing");
 
         const routeRes = await fetch("/api/smart-route/route", {
@@ -141,64 +151,122 @@ export default function SmartRouteClient() {
         const routeData = await routeRes.json();
 
         if (!routeRes.ok) {
-          throw new Error(routeData.error || "Unable to calculate route.");
-        }
-
-        const {
-          routePoints,
-          totalDistance,
-          totalDuration,
-          sourceCoords,
-          destCoords,
-        } = routeData;
-
-        setActiveStep("analyzing");
-
-        const analyzeRes = await fetch("/api/smart-route/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ routePoints }),
-        });
-
-        const analyzeData = await analyzeRes.json();
-
-        if (!analyzeRes.ok) {
           throw new Error(
-            analyzeData.error || "Unable to analyze route hazards."
+            routeData.error || "Unable to calculate route."
           );
         }
 
-        const { flaggedComplaints } = analyzeData;
+        // Backward compatibility with the original single-route API.
+        const availableRoutes = routeData.routes?.length
+          ? routeData.routes
+          : [
+              {
+                id: "route-1",
+                routePoints: routeData.routePoints,
+                totalDistance: routeData.totalDistance,
+                totalDuration: routeData.totalDuration,
+              },
+            ];
 
+        if (!availableRoutes.length) {
+          throw new Error("No routes were returned by the routing service.");
+        }
+
+        // STEP 2: Analyze civic complaints along every route.
+        setActiveStep("analyzing");
+
+        const analyzedRoutes = await Promise.all(
+          availableRoutes.map(
+            async (route: {
+              id: string;
+              routePoints: [number, number][];
+              totalDistance: number;
+              totalDuration: number;
+            }) => {
+              const analyzeRes = await fetch(
+                "/api/smart-route/analyze",
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    routePoints: route.routePoints,
+                  }),
+                }
+              );
+
+              const analyzeData = await analyzeRes.json();
+
+              if (!analyzeRes.ok) {
+                throw new Error(
+                  analyzeData.error ||
+                    `Unable to analyze ${route.id}.`
+                );
+              }
+
+              return {
+                ...route,
+                flaggedComplaints:
+                  analyzeData.flaggedComplaints || [],
+              };
+            }
+          )
+        );
+
+        // STEP 3: Generate a summary for each route.
         setActiveStep("summarizing");
 
-        const summaryRes = await fetch("/api/smart-route/summarize", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            source,
-            destination,
-            flaggedComplaints,
-            totalDistance,
-            totalDuration,
-          }),
-        });
+        const completedRoutes: RouteOption[] = await Promise.all(
+          analyzedRoutes.map(async (route) => {
+            const summaryRes = await fetch(
+              "/api/smart-route/summarize",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  source,
+                  destination,
+                  flaggedComplaints: route.flaggedComplaints,
+                  totalDistance: route.totalDistance,
+                  totalDuration: route.totalDuration,
+                }),
+              }
+            );
 
-        const summaryData = await summaryRes.json();
-        const summary =
-          summaryData.summary ?? "Route analysis complete.";
+            const summaryData = await summaryRes.json();
 
-        setResult({
-          source,
-          destination,
-          routePoints,
-          totalDistance,
-          totalDuration,
-          sourceCoords,
-          destCoords,
-          flaggedComplaints,
-          summary,
-        });
+            if (!summaryRes.ok) {
+              throw new Error(
+                summaryData.error ||
+                  `Unable to summarize ${route.id}.`
+              );
+            }
+
+            return {
+              routeId: route.id,
+              source,
+              destination,
+              routePoints: route.routePoints,
+              totalDistance: route.totalDistance,
+              totalDuration: route.totalDuration,
+              sourceCoords: routeData.sourceCoords,
+              destCoords: routeData.destCoords,
+              flaggedComplaints: route.flaggedComplaints,
+              summary:
+                summaryData.summary ?? "Route analysis complete.",
+            };
+          })
+        );
+
+        if (!completedRoutes.length) {
+          throw new Error("No route analysis results were generated.");
+        }
+
+        // Select the first route initially.
+        const initialRoute = completedRoutes[0];
+
+        setRouteOptions(completedRoutes);
+        setSelectedRouteId(initialRoute.routeId);
+        setResult(initialRoute);
       } catch (err: unknown) {
         setError(
           err instanceof Error
@@ -213,6 +281,7 @@ export default function SmartRouteClient() {
     [sourceInput, destInput]
   );
 
+  // Current selected route metrics.
   const distKm = result
     ? (result.totalDistance / 1000).toFixed(1)
     : null;
@@ -225,46 +294,107 @@ export default function SmartRouteClient() {
     ? result.flaggedComplaints.length === 0
     : false;
 
+  // Fastest route based on OSRM's estimated driving duration.
+  const fastestRoute =
+    routeOptions.length > 0
+      ? routeOptions.reduce((best, route) =>
+          route.totalDuration < best.totalDuration ? route : best
+        )
+      : null;
+
+  // Fewest reported issues, using travel time as a tie-breaker.
+  const safestRoute =
+    routeOptions.length > 0
+      ? routeOptions.reduce((best, route) => {
+          if (
+            route.flaggedComplaints.length <
+            best.flaggedComplaints.length
+          ) {
+            return route;
+          }
+
+          if (
+            route.flaggedComplaints.length ===
+              best.flaggedComplaints.length &&
+            route.totalDuration < best.totalDuration
+          ) {
+            return route;
+          }
+
+          return best;
+        })
+      : null;
+
+  // Alternatives with fewer reported issues than the selected route.
+  const detourRoutes = result
+    ? routeOptions
+        .filter(
+          (route) =>
+            route.routeId !== result.routeId &&
+            route.flaggedComplaints.length <
+              result.flaggedComplaints.length
+        )
+        .sort(
+          (a, b) =>
+            a.flaggedComplaints.length -
+              b.flaggedComplaints.length ||
+            a.totalDuration - b.totalDuration
+        )
+    : [];
+
+  // Count actual reported complaints by area.
+  const issueCountsByArea = result
+    ? result.flaggedComplaints.reduce<Record<string, number>>(
+        (counts, complaint) => {
+          const area = complaint.areaName || "Unknown area";
+          counts[area] = (counts[area] || 0) + 1;
+          return counts;
+        },
+        {}
+      )
+    : {};
+
   const riskChartData = result
     ? [
-        { name: result.source, risk: 10 },
-        ...result.flaggedComplaints.map((c) => ({
-          name: c.areaName,
-          risk: 40 + Math.random() * 40,
+        { name: result.source, issues: 0 },
+        ...Object.entries(issueCountsByArea).map(([name, issues]) => ({
+          name,
+          issues,
         })),
-        { name: result.destination, risk: 15 },
+        { name: result.destination, issues: 0 },
       ]
     : [];
 
   const peakArea =
     riskChartData.length > 2
-      ? riskChartData.reduce(
-          (max, d) => (d.risk > max.risk ? d : max),
-          riskChartData[0]
+      ? riskChartData.reduce((max, area) =>
+          area.issues > max.issues ? area : max
         )
       : null;
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 overflow-x-hidden pb-10 lg:space-y-8">
+      
       {/* Page heading */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="mb-2 flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-green-500/10 text-green-600 dark:text-green-400">
               <Route size={15} />
             </span>
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-gray-600 dark:text-gray-300">
               Civic Intelligence
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Smart Route
+          <h1 className="text-2xl font-bold tracking-tight text-gray-950 dark:text-white sm:text-3xl">
+            AI Smart Route
           </h1>
 
-          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-            Find your way through the city with route intelligence and
-            real-time civic issue insights.
+          <p className="mt-1 max-w-xl text-sm text-gray-600 dark:text-gray-300">
+            Find your way through the city with intelligent route
+            comparison, civic issue detection and smart detour
+            recommendations.
           </p>
         </div>
 
@@ -559,18 +689,239 @@ export default function SmartRouteClient() {
 
                   <div className="flex shrink-0 items-start">
                     {isAllClear ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-2 text-xs font-bold text-green-600">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-2 text-xs font-bold text-green-600 dark:text-green-400">
                         <CheckCircle2 size={14} />
                         All clear
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-600">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-600 dark:text-amber-400">
                         <AlertTriangle size={14} />
                         {result.flaggedComplaints.length} hazard
                         {result.flaggedComplaints.length > 1 ? "s" : ""}
                       </span>
                     )}
                   </div>
+                </div>
+              </section>
+
+              {/* Smart route comparison and detour recommendations */}
+              <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+                <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Route size={17} className="text-primary" />
+                      <h3 className="text-sm font-bold text-foreground">
+                        Smart route comparison
+                      </h3>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Compare travel time, distance and reported civic issues.
+                    </p>
+                  </div>
+
+                  <span className="w-fit rounded-full bg-primary/10 px-3 py-1.5 text-[10px] font-bold text-primary">
+                    {routeOptions.length} route
+                    {routeOptions.length === 1 ? "" : "s"} analyzed
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  {routeOptions.map((route, index) => {
+                    const isSelected =
+                      selectedRouteId === route.routeId;
+                    const isFastest =
+                      fastestRoute?.routeId === route.routeId;
+                    const isSafest =
+                      safestRoute?.routeId === route.routeId;
+
+                    return (
+                      <button
+                        key={route.routeId}
+                        type="button"
+                        onClick={() => {
+                          setResult(route);
+                          setSelectedRouteId(route.routeId);
+                          setExpandedHazard(null);
+                        }}
+                        className={`w-full rounded-xl border p-4 text-left transition-all ${
+                          isSelected
+                            ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                            : "border-border bg-background hover:border-primary/40"
+                        }`}
+                      >
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="min-w-0">
+                            <div className="mb-2 flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-bold text-foreground">
+                                Route {index + 1}
+                              </span>
+
+                              {isFastest && (
+                                <span className="rounded-md bg-blue-500/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                  Fastest
+                                </span>
+                              )}
+
+                              {isSafest && (
+                                <span className="rounded-md bg-green-500/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-green-600 dark:text-green-400">
+                                  Fewest issues
+                                </span>
+                              )}
+
+                              {isSelected && (
+                                <span className="rounded-md bg-primary/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-primary">
+                                  Selected
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                              <span className="flex items-center gap-1.5">
+                                <Ruler size={13} />
+                                {(route.totalDistance / 1000).toFixed(1)} km
+                              </span>
+
+                              <span className="flex items-center gap-1.5">
+                                <Clock size={13} />
+                                {Math.round(route.totalDuration / 60)} min
+                              </span>
+
+                              <span className="flex items-center gap-1.5">
+                                <AlertTriangle size={13} />
+                                {route.flaggedComplaints.length} reported issue
+                                {route.flaggedComplaints.length === 1
+                                  ? ""
+                                  : "s"}
+                              </span>
+                            </div>
+                          </div>
+
+                          <span
+                            className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold ${
+                              isSelected
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted text-foreground"
+                            }`}
+                          >
+                            {isSelected ? (
+                              <>
+                                <CheckCircle2 size={14} />
+                                Selected
+                              </>
+                            ) : (
+                              <>
+                                Select route
+                                <ChevronRight size={14} />
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Smart detour recommendations */}
+                <div className="mt-5 border-t border-border pt-5">
+                  <div className="mb-4 flex items-center gap-2">
+                    <Navigation
+                      size={16}
+                      className="text-green-600 dark:text-green-400"
+                    />
+                    <h4 className="text-sm font-bold text-foreground">
+                      Smart detour recommendations
+                    </h4>
+                  </div>
+
+                  {detourRoutes.length > 0 ? (
+                    <div className="space-y-3">
+                      {detourRoutes.map((route) => {
+                        const hazardsAvoided =
+                          result.flaggedComplaints.length -
+                          route.flaggedComplaints.length;
+
+                        const extraMinutes = Math.round(
+                          (route.totalDuration - result.totalDuration) / 60
+                        );
+
+                        const extraDistance =
+                          (route.totalDistance - result.totalDistance) /
+                          1000;
+
+                        const routeNumber =
+                          routeOptions.findIndex(
+                            (option) =>
+                              option.routeId === route.routeId
+                          ) + 1;
+
+                        return (
+                          <div
+                            key={route.routeId}
+                            className="rounded-xl border border-green-500/20 bg-green-500/5 p-4"
+                          >
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                              <div>
+                                <p className="text-sm font-bold text-foreground">
+                                  Consider Route {routeNumber}
+                                </p>
+
+                                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                                  This alternative has {hazardsAvoided} fewer
+                                  reported issue
+                                  {hazardsAvoided === 1 ? "" : "s"} along
+                                  the route.
+                                </p>
+                              </div>
+
+                              <span className="w-fit rounded-full bg-green-500/10 px-3 py-1.5 text-[10px] font-bold text-green-700 dark:text-green-400">
+                                {hazardsAvoided} fewer issue
+                                {hazardsAvoided === 1 ? "" : "s"}
+                              </span>
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted-foreground">
+                              <span>
+                                {extraMinutes > 0
+                                  ? `+${extraMinutes} min`
+                                  : extraMinutes < 0
+                                    ? `${extraMinutes} min`
+                                    : "Same travel time"}
+                              </span>
+
+                              <span>
+                                {extraDistance > 0.05
+                                  ? `+${extraDistance.toFixed(1)} km`
+                                  : extraDistance < -0.05
+                                    ? `${extraDistance.toFixed(1)} km`
+                                    : "Same distance"}
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setResult(route);
+                                setSelectedRouteId(route.routeId);
+                                setExpandedHazard(null);
+                              }}
+                              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-green-700"
+                            >
+                              Use this detour
+                              <ArrowUpRight size={14} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-border bg-muted/30 p-4">
+                      <p className="text-xs leading-relaxed text-muted-foreground">
+                        {routeOptions.length > 1
+                          ? "No alternative route currently has fewer detected civic complaints than your selected route."
+                          : "No alternative driving routes were returned by the routing service. Try another journey to explore available alternatives."}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </section>
 
@@ -592,7 +943,7 @@ export default function SmartRouteClient() {
                 </div>
 
                 <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-                  <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-green-500/10 text-green-600">
+                  <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-green-500/10 text-green-600 dark:text-green-400">
                     <Clock size={17} />
                   </div>
                   <p className="text-xs font-semibold text-muted-foreground">
@@ -610,8 +961,8 @@ export default function SmartRouteClient() {
                   <div
                     className={`mb-4 flex h-9 w-9 items-center justify-center rounded-xl ${
                       isAllClear
-                        ? "bg-green-500/10 text-green-600"
-                        : "bg-amber-500/10 text-amber-600"
+                        ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                        : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                     }`}
                   >
                     <ShieldCheck size={17} />
@@ -621,7 +972,9 @@ export default function SmartRouteClient() {
                   </p>
                   <p
                     className={`mt-1 text-2xl font-bold tracking-tight ${
-                      isAllClear ? "text-green-600" : "text-amber-600"
+                      isAllClear
+                        ? "text-green-600 dark:text-green-400"
+                        : "text-amber-600 dark:text-amber-400"
                     }`}
                   >
                     {isAllClear ? "Safe" : "Cautious"}
@@ -629,24 +982,25 @@ export default function SmartRouteClient() {
                 </div>
               </div>
 
-              {/* Risk chart */}
+              {/* Complaint count chart */}
               <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
                 <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
                     <div className="flex items-center gap-2">
                       <TrendingUp size={16} className="text-primary" />
                       <h3 className="text-sm font-bold text-foreground">
-                        Risk along route
+                        Reported issues along route
                       </h3>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Indicative risk visualization across route locations.
+                      Number of reported civic issues detected in each area
+                      along your route.
                     </p>
                   </div>
 
-                  {peakArea && !isAllClear && (
-                    <span className="w-fit rounded-lg bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-600">
-                      Peak area: {peakArea.name}
+                  {peakArea && (
+                    <span className="w-fit rounded-lg bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                      Most reported: {peakArea.name} ({peakArea.issues})
                     </span>
                   )}
                 </div>
@@ -701,7 +1055,7 @@ export default function SmartRouteClient() {
                         interval={0}
                       />
 
-                      <YAxis hide domain={[0, 100]} />
+                      <YAxis hide domain={[0, "auto"]} />
 
                       <Tooltip
                         content={({ active, payload }) => {
@@ -712,11 +1066,7 @@ export default function SmartRouteClient() {
                                   {payload[0].payload.name}
                                 </p>
                                 <p className="text-sm font-bold text-foreground">
-                                  Risk:{" "}
-                                  {Math.round(
-                                    payload[0].value as number
-                                  )}
-                                  %
+                                  Reported issues: {payload[0].value}
                                 </p>
                               </div>
                             );
@@ -728,7 +1078,7 @@ export default function SmartRouteClient() {
 
                       <Area
                         type="monotone"
-                        dataKey="risk"
+                        dataKey="issues"
                         stroke="#f59e0b"
                         strokeWidth={2.5}
                         fillOpacity={1}
@@ -768,7 +1118,7 @@ export default function SmartRouteClient() {
                       </p>
                     </div>
 
-                    <span className="w-fit rounded-full bg-amber-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-600">
+                    <span className="w-fit rounded-full bg-amber-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                       {result.flaggedComplaints.length} active
                     </span>
                   </div>
@@ -794,13 +1144,13 @@ export default function SmartRouteClient() {
                           >
                             <div className="flex items-center justify-between gap-3">
                               <div className="flex min-w-0 items-center gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
                                   <AlertTriangle size={17} />
                                 </div>
 
                                 <div className="min-w-0">
                                   <div className="mb-1 flex flex-wrap items-center gap-2">
-                                    <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-600">
+                                    <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                                       {c.category || "Civic"}
                                     </span>
 
@@ -880,7 +1230,7 @@ export default function SmartRouteClient() {
 
                     <div>
                       <h3 className="text-sm font-bold text-foreground">
-                        All clear - optimal route
+                        No reported issues detected
                       </h3>
                       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                         {result.summary}
@@ -910,11 +1260,11 @@ export default function SmartRouteClient() {
                     <span
                       className={`rounded-full px-3 py-1 text-[11px] font-bold ${
                         isAllClear
-                          ? "bg-green-500/10 text-green-600"
-                          : "bg-amber-500/10 text-amber-600"
+                          ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                          : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                       }`}
                     >
-                      {isAllClear ? "Safe" : "Cautious"}
+                      {isAllClear ? "No issues detected" : "Caution"}
                     </span>
                   </div>
 
@@ -933,10 +1283,23 @@ export default function SmartRouteClient() {
 
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs font-medium text-muted-foreground">
-                      Alt. routes
+                      Alternative routes
                     </span>
                     <span className="text-sm font-bold text-foreground">
-                      2 available
+                      {Math.max(routeOptions.length - 1, 0)} available
+                    </span>
+                  </div>
+
+                  <div className="h-px bg-border" />
+
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Fastest option
+                    </span>
+                    <span className="text-sm font-bold text-foreground">
+                      {fastestRoute
+                        ? `${Math.round(fastestRoute.totalDuration / 60)} min`
+                        : "—"}
                     </span>
                   </div>
                 </div>
@@ -977,8 +1340,10 @@ export default function SmartRouteClient() {
 
                   <p className="text-sm font-medium leading-relaxed text-slate-200">
                     {isAllClear
-                      ? "Your route looks clear! Travel safely and stay alert to your surroundings at all times."
-                      : "Avoiding high-hazard routes can reduce travel stress and improve overall city transit efficiency."}
+                      ? "No reported civic issues were detected along this route. Travel safely and stay alert to your surroundings."
+                      : detourRoutes.length > 0
+                        ? "An alternative route has fewer reported civic issues. Compare its travel time and distance before choosing."
+                        : "Review reported civic issues along your journey and remain cautious near affected areas."}
                   </p>
 
                   <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-[10px] font-bold uppercase tracking-wider text-slate-400">
