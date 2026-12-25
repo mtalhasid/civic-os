@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,7 +8,6 @@ import {
   Bot,
   X,
   Send,
-  Sparkles,
   Minimize2,
   Maximize2,
   Plus,
@@ -66,6 +66,120 @@ declare global {
   }
 }
 
+/**
+ * Converts common Markdown formatting into clean conversational text.
+ * This is a display formatter, not a replacement for the AI system prompt.
+ */
+function cleanAssistantResponse(value: string): string {
+  if (!value) return "";
+
+  const lines = value.replace(/\r\n/g, "\n").split("\n");
+  const output: string[] = [];
+
+  const parseTableRow = (line: string) =>
+    line
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((cell) => cell.trim());
+
+  const isTableSeparator = (line: string) =>
+    /^\s*\|?[\s:|-]+\|[\s:|-]+\|?\s*$/.test(line) &&
+    line.includes("-");
+
+  for (let index = 0; index < lines.length; index++) {
+    const currentLine = lines[index].trim();
+
+    if (!currentLine) {
+      if (output.length && output[output.length - 1] !== "") {
+        output.push("");
+      }
+      continue;
+    }
+
+    // Convert Markdown tables into ordinary sentences.
+    if (
+      currentLine.includes("|") &&
+      index + 1 < lines.length &&
+      isTableSeparator(lines[index + 1])
+    ) {
+      const headers = parseTableRow(currentLine);
+      index += 2;
+
+      while (
+        index < lines.length &&
+        lines[index].trim().includes("|")
+      ) {
+        const cells = parseTableRow(lines[index]);
+
+        const description = cells
+          .map((cell, cellIndex) => {
+            const header = headers[cellIndex];
+            if (!cell) return "";
+            return header ? `${header}: ${cell}` : cell;
+          })
+          .filter(Boolean)
+          .join(". ");
+
+        if (description) {
+          output.push(description);
+        }
+
+        index++;
+      }
+
+      index--;
+      continue;
+    }
+
+    // Remove horizontal separators.
+    if (/^[-*_]{3,}$/.test(currentLine)) {
+      continue;
+    }
+
+    let line = currentLine;
+
+    // Remove Markdown heading markers.
+    line = line.replace(/^#{1,6}\s*/, "");
+
+    // Remove blockquote markers.
+    line = line.replace(/^>\s?/, "");
+
+    // Remove bullet and numbered-list markers.
+    line = line.replace(/^[-*+]\s+/, "");
+    line = line.replace(/^\d+[.)]\s+/, "");
+
+    // Convert Markdown links and images into their visible text.
+    line = line.replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1");
+    line = line.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+
+    // Remove inline code formatting.
+    line = line.replace(/`([^`]+)`/g, "$1");
+
+    // Remove bold, italic and strikethrough formatting.
+    line = line.replace(/\*\*\*(.*?)\*\*\*/g, "$1");
+    line = line.replace(/\*\*(.*?)\*\*/g, "$1");
+    line = line.replace(/\*(.*?)\*/g, "$1");
+    line = line.replace(/___(.*?)___/g, "$1");
+    line = line.replace(/__(.*?)__/g, "$1");
+    line = line.replace(/_(.*?)_/g, "$1");
+    line = line.replace(/~~(.*?)~~/g, "$1");
+
+    // Remove leftover Markdown emphasis characters.
+    line = line.replace(/^[*_~]+|[*_~]+$/g, "");
+
+    // Remove unnecessary whitespace.
+    line = line.replace(/\s+/g, " ").trim();
+
+    if (line) {
+      output.push(line);
+    }
+  }
+
+  return output.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 const SUGGESTIONS = [
   {
     icon: MapPin,
@@ -90,7 +204,7 @@ const SUGGESTIONS = [
 ];
 
 export default function CivicAssistant() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const pathname = usePathname();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -111,7 +225,6 @@ export default function CivicAssistant() {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   const isAuthenticated = Boolean(session?.user);
-  const userName = session?.user?.name?.split(" ")[0] || "there";
 
   const stopSpeaking = useCallback(() => {
     if (typeof window !== "undefined" && window.speechSynthesis) {
@@ -392,7 +505,9 @@ export default function CivicAssistant() {
   // VOICE OUTPUT
   const speakMessage = useCallback(
     (message: Message) => {
-      if (!message.content.trim()) return;
+      const cleanText = cleanAssistantResponse(message.content);
+
+      if (!cleanText) return;
 
       if (!("speechSynthesis" in window)) {
         setError("Voice output is not supported in this browser.");
@@ -406,7 +521,7 @@ export default function CivicAssistant() {
 
       window.speechSynthesis.cancel();
 
-      const utterance = new SpeechSynthesisUtterance(message.content);
+      const utterance = new SpeechSynthesisUtterance(cleanText);
 
       utterance.lang = "en-IN";
       utterance.rate = 0.95;
@@ -459,7 +574,6 @@ export default function CivicAssistant() {
 
   return (
     <>
-      {/* Floating launcher */}
       {!isOpen && (
         <button
           type="button"
@@ -483,7 +597,6 @@ export default function CivicAssistant() {
         </button>
       )}
 
-      {/* Chat window */}
       {isOpen && (
         <section
           aria-label="CivicOS AI Assistant"
@@ -614,75 +727,84 @@ export default function CivicAssistant() {
 
             {hasStarted && (
               <div className="space-y-5">
-                {messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`flex gap-2.5 ${
-                      message.role === "user" ? "justify-end" : "justify-start"
-                    }`}
-                  >
-                    {message.role === "assistant" && (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-tint)] text-[var(--text-green)]">
-                        <Bot size={18} />
-                      </div>
-                    )}
+                {messages.map((message) => {
+                  const displayContent =
+                    message.role === "assistant"
+                      ? cleanAssistantResponse(message.content)
+                      : message.content;
 
+                  return (
                     <div
-                      className={`max-w-[84%] rounded-2xl px-3.5 py-3 text-[13px] leading-relaxed ${
+                      key={message.id}
+                      className={`flex gap-2.5 ${
                         message.role === "user"
-                          ? "rounded-br-md bg-[#16a34a] text-white"
-                          : "rounded-bl-md border border-[var(--border)] bg-[var(--surface-hover)] text-[var(--text-primary)]"
+                          ? "justify-end"
+                          : "justify-start"
                       }`}
                     >
-                      {message.content ? (
-                        <>
-                          <div className="whitespace-pre-wrap break-words">
-                            {message.content}
-                          </div>
-
-                          {message.role === "assistant" && (
-                            <button
-                              type="button"
-                              onClick={() => speakMessage(message)}
-                              disabled={
-                                isLoading &&
-                                message.id === messages[messages.length - 1]?.id
-                              }
-                              aria-label={
-                                speakingMessageId === message.id
-                                  ? "Stop speaking"
-                                  : "Read response aloud"
-                              }
-                              title={
-                                speakingMessageId === message.id
-                                  ? "Stop speaking"
-                                  : "Read aloud"
-                              }
-                              className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-muted)] transition hover:border-green-400 hover:text-green-600 disabled:opacity-40"
-                            >
-                              {speakingMessageId === message.id ? (
-                                <>
-                                  <VolumeX size={14} />
-                                  Stop
-                                </>
-                              ) : (
-                                <>
-                                  <Volume2 size={14} />
-                                  Listen
-                                </>
-                              )}
-                            </button>
-                          )}
-                        </>
-                      ) : (
-                        <span className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                          <Loader2 size={14} className="animate-spin" />
-                          Thinking...
-                        </span>
+                      {message.role === "assistant" && (
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-tint)] text-[var(--text-green)]">
+                          <Bot size={18} />
+                        </div>
                       )}
+
+                      <div
+                        className={`max-w-[84%] rounded-2xl px-3.5 py-3 text-[13px] leading-relaxed ${
+                          message.role === "user"
+                            ? "rounded-br-md bg-[#16a34a] text-white"
+                            : "rounded-bl-md border border-[var(--border)] bg-[var(--surface-hover)] text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {displayContent ? (
+                          <>
+                            <div className="whitespace-pre-wrap break-words">
+                              {displayContent}
+                            </div>
+
+                            {message.role === "assistant" && (
+                              <button
+                                type="button"
+                                onClick={() => speakMessage(message)}
+                                disabled={
+                                  isLoading &&
+                                  message.id === messages[messages.length - 1]?.id
+                                }
+                                aria-label={
+                                  speakingMessageId === message.id
+                                    ? "Stop speaking"
+                                    : "Read response aloud"
+                                }
+                                title={
+                                  speakingMessageId === message.id
+                                    ? "Stop speaking"
+                                    : "Read aloud"
+                                }
+                                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-muted)] transition hover:border-green-400 hover:text-green-600 disabled:opacity-40"
+                              >
+                                {speakingMessageId === message.id ? (
+                                  <>
+                                    <VolumeX size={14} />
+                                    Stop
+                                  </>
+                                ) : (
+                                  <>
+                                    <Volume2 size={14} />
+                                    Listen
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <span className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                            <Loader2 size={14} className="animate-spin" />
+                            Thinking...
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
 
                 <div ref={bottomRef} />
               </div>
@@ -691,7 +813,7 @@ export default function CivicAssistant() {
 
           {/* Error */}
           {error && (
-            <div className="mx-4 mb-2 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700   ">
+            <div className="mx-4 mb-2 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700">
               <AlertCircle size={15} className="mt-0.5 shrink-0" />
               <span className="flex-1">{error}</span>
               <button
@@ -738,16 +860,15 @@ export default function CivicAssistant() {
                 placeholder={
                   isListening
                     ? "Listening to your voice..."
-                    : "Ask anything.."
+                    : "Ask anything..."
                 }
                 rows={1}
                 maxLength={2000}
                 aria-label="Message CivicOS Assistant"
                 disabled={isLoading}
-                className="max-h-28 min-h-[38px] flex-1 resize-none bg-transparent px-2 py-2 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] "
+                className="max-h-28 min-h-[38px] flex-1 resize-none bg-transparent px-2 py-2 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
               />
 
-              {/* Microphone */}
               <button
                 type="button"
                 onClick={isListening ? stopListening : startListening}
@@ -757,13 +878,12 @@ export default function CivicAssistant() {
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-40 ${
                   isListening
                     ? "animate-pulse bg-red-500 text-white hover:bg-red-600"
-                    : "bg-[var(--surface-tint)] text-[var(--text-green)] hover:bg-green-100 "
+                    : "bg-[var(--surface-tint)] text-[var(--text-green)] hover:bg-green-100"
                 }`}
               >
                 {isListening ? <MicOff size={18} /> : <Mic size={18} />}
               </button>
 
-              {/* Send */}
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading}
