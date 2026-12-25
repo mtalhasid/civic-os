@@ -102,6 +102,7 @@ export default function SmartRouteClient() {
   const [activeStep, setActiveStep] = useState<Step | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RouteResult | null>(null);
+  const [routeResults, setRouteResults] = useState<RouteResult[]>([]);
   const [allReports, setAllReports] = useState<Report[]>([]);
   const [expandedHazard, setExpandedHazard] = useState<string | null>(null);
 
@@ -128,57 +129,79 @@ export default function SmartRouteClient() {
       setLoading(true);
       setError(null);
       setResult(null);
+      setRouteResults([]);
       setExpandedHazard(null);
 
       try {
-        // STEP 1: Calculate the primary route.
+        // STEP 1: Calculate all routes returned by the routing service.
         setActiveStep("routing");
 
         const routeData = await calculateSmartRoute({ source, destination });
 
-        const route = routeData.routes?.[0] ?? {
-          routePoints: routeData.routePoints ?? [],
-          totalDistance: routeData.totalDistance ?? 0,
-          totalDuration: routeData.totalDuration ?? 0,
-        };
+        const candidateRoutes = routeData.routes?.length
+          ? routeData.routes
+          : [
+              {
+                id: "primary",
+                routePoints: routeData.routePoints ?? [],
+                totalDistance: routeData.totalDistance ?? 0,
+                totalDuration: routeData.totalDuration ?? 0,
+              },
+            ];
 
-        if (!route.routePoints.length) {
+        const validRoutes = candidateRoutes.filter(
+          (route) => route.routePoints.length > 0
+        );
+
+        if (!validRoutes.length) {
           throw new Error("No route was returned by the routing service.");
         }
 
-        // STEP 2: Analyze civic complaints along the route.
+        // STEP 2: Analyze civic complaints for every available route.
         setActiveStep("analyzing");
 
-        const analyzeData = await analyzeSmartRoute<FlaggedComplaint>({
-          routePoints: route.routePoints,
-        });
+        const analyzedRoutes = await Promise.all(
+          validRoutes.map(async (route) => {
+            const analyzeData = await analyzeSmartRoute<FlaggedComplaint>({
+              routePoints: route.routePoints,
+            });
 
-        const flaggedComplaints = analyzeData.flaggedComplaints || [];
+            return {
+              route,
+              flaggedComplaints: analyzeData.flaggedComplaints || [],
+            };
+          })
+        );
 
-        // STEP 3: Generate the AI safety summary.
+        // STEP 3: Generate an AI safety summary for every route.
         setActiveStep("summarizing");
 
-        const summaryData = await summarizeSmartRoute({
-          source,
-          destination,
-          flaggedComplaints,
-          totalDistance: route.totalDistance,
-          totalDuration: route.totalDuration,
-        });
+        const completedRoutes: RouteResult[] = await Promise.all(
+          analyzedRoutes.map(async ({ route, flaggedComplaints }) => {
+            const summaryData = await summarizeSmartRoute({
+              source,
+              destination,
+              flaggedComplaints,
+              totalDistance: route.totalDistance,
+              totalDuration: route.totalDuration,
+            });
 
-        const completedRoute: RouteResult = {
-          source,
-          destination,
-          routePoints: route.routePoints,
-          totalDistance: route.totalDistance,
-          totalDuration: route.totalDuration,
-          sourceCoords: routeData.sourceCoords,
-          destCoords: routeData.destCoords,
-          flaggedComplaints,
-          summary: summaryData.summary ?? "Route analysis complete.",
-        };
+            return {
+              source,
+              destination,
+              routePoints: route.routePoints,
+              totalDistance: route.totalDistance,
+              totalDuration: route.totalDuration,
+              sourceCoords: routeData.sourceCoords,
+              destCoords: routeData.destCoords,
+              flaggedComplaints,
+              summary: summaryData.summary ?? "Route analysis complete.",
+            };
+          })
+        );
 
-        setResult(completedRoute);
+        setRouteResults(completedRoutes);
+        setResult(completedRoutes[0]);
       } catch (err: unknown) {
         setError(
           err instanceof Error
@@ -489,6 +512,136 @@ export default function SmartRouteClient() {
       {/* Analysis results */}
       {result && (
         <div className="relative z-10 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          {/* Smart Route Comparison */}
+          {routeResults.length > 1 && (
+            <section className="space-y-4">
+              <div>
+                <div className="mb-1 flex items-center gap-2">
+                  <Route size={17} className="text-primary" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Route alternatives
+                  </span>
+                </div>
+
+                <h2 className="text-xl font-bold tracking-tight text-foreground">
+                  Smart Route Comparison
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Compare distance, estimated travel time and reported civic
+                  issues. Select a route to view its complete analysis.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {routeResults.map((route, index) => {
+                  const isSelected = result === route;
+                  const hasIssues = route.flaggedComplaints.length > 0;
+
+                  return (
+                    <button
+                      key={`${index}-${route.totalDistance}-${route.totalDuration}`}
+                      type="button"
+                      onClick={() => {
+                        setResult(route);
+                        setExpandedHazard(null);
+                      }}
+                      aria-pressed={isSelected}
+                      className={`relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-200 ${
+                        isSelected
+                          ? "border-green-500 bg-green-50/70 shadow-md ring-2 ring-green-500/20"
+                          : "border-border bg-card shadow-sm hover:border-green-500/40 hover:shadow-md"
+                      }`}
+                    >
+                      <div className="mb-5 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <Route size={17} />
+                          </span>
+                          <div>
+                            <p className="text-sm font-bold text-foreground">
+                              Route {index + 1}
+                            </p>
+                            <p className="text-[10px] text-muted-foreground">
+                              {index === 0 ? "Primary route" : "Alternative route"}
+                            </p>
+                          </div>
+                        </div>
+
+                        {isSelected && (
+                          <span className="rounded-full bg-green-600 px-3 py-1 text-[10px] font-bold text-white">
+                            Selected
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-xl bg-background/80 p-3">
+                          <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
+                            <Ruler size={13} />
+                            <span className="text-[10px] font-semibold">
+                              Distance
+                            </span>
+                          </div>
+                          <p className="text-xl font-bold text-foreground">
+                            {(route.totalDistance / 1000).toFixed(1)}
+                            <span className="ml-1 text-xs font-medium text-muted-foreground">
+                              km
+                            </span>
+                          </p>
+                        </div>
+
+                        <div className="rounded-xl bg-background/80 p-3">
+                          <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
+                            <Clock size={13} />
+                            <span className="text-[10px] font-semibold">
+                              Estimated time
+                            </span>
+                          </div>
+                          <p className="text-xl font-bold text-foreground">
+                            {Math.round(route.totalDuration / 60)}
+                            <span className="ml-1 text-xs font-medium text-muted-foreground">
+                              min
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-4">
+                        <div className="flex items-center gap-2">
+                          {hasIssues ? (
+                            <AlertTriangle size={15} className="text-amber-500" />
+                          ) : (
+                            <CheckCircle2 size={15} className="text-green-600" />
+                          )}
+                          <span
+                            className={`text-xs font-bold ${
+                              hasIssues ? "text-amber-600" : "text-green-600"
+                            }`}
+                          >
+                            {route.flaggedComplaints.length} reported issue
+                            {route.flaggedComplaints.length === 1 ? "" : "s"}
+                          </span>
+                        </div>
+                        <span
+                          className={`text-[10px] font-bold ${
+                            hasIssues ? "text-amber-600" : "text-green-600"
+                          }`}
+                        >
+                          {hasIssues ? "Caution" : "No issues detected"}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-primary/10 py-2.5 text-xs font-bold text-primary">
+                        {isSelected ? "Currently viewing" : "View this route"}
+                        <ChevronRight size={14} />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
               <div className="mb-1 flex items-center gap-2">
@@ -1058,3 +1211,4 @@ export default function SmartRouteClient() {
     </div>
   );
 }
+
