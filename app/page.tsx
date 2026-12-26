@@ -322,14 +322,26 @@ const Nav = () => (
     </div>
     <div className="landing-nav-mobile-actions">
       <button
-        onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+        onClick={() =>
+  signIn("google", {
+    callbackUrl:
+      new URLSearchParams(window.location.search).get("callbackUrl") ||
+      "/dashboard",
+  })
+}
         style={{ padding: "9px 12px", borderRadius: 8, border: "none", background: "#16a34a", display: "flex", alignItems: "center", gap: 6, cursor: "pointer", color: "white", fontFamily: "Arvo, serif", fontWeight: 700, fontSize: 13 }}
       >
         Join Now <GoogleG />
       </button>
     </div>
     <button
-      onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+      onClick={() =>
+  signIn("google", {
+    callbackUrl:
+      new URLSearchParams(window.location.search).get("callbackUrl") ||
+      "/dashboard",
+  })
+}
       className="landing-nav-desktop-cta btn-primary"
       style={{ padding: "9px 20px", fontSize: 13, border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}
     >

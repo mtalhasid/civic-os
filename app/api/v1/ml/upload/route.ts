@@ -1,20 +1,20 @@
+
 import { NextRequest } from "next/server";
-import type { ReportCategory, Severity } from "@prisma/client";
+import type { Prisma, ReportCategory, Severity } from "@prisma/client";
+import { prisma } from "@/server/db/prisma";
 import { requireServerSession } from "@/server/auth/session";
-import { createMlReport } from "@/server/services/mlUpload";
 import { checkRateLimit, recordPipelineRun } from "@/server/ml/run";
 import { runPipelineStreaming } from "@/server/ml/run-streaming";
 import { uploadImage } from "@/server/ml/storage";
 import { extractGpsFromExif } from "@/server/ml/exif";
-import { notifyOnReportCreatedAsync } from "@/server/notifications/notifyOnReportCreated";
-import { findMlaRecordByConstituency } from "@/server/stats/mlaStats";
-import { assignReport } from "@/server/routing/assignReport";
 
 export const maxDuration = 60;
 
 const NDJSON_HEADERS = {
   "Content-Type": "application/x-ndjson",
 };
+
+const DRAFT_EXPIRY_MINUTES = 30;
 
 function serverErrorEvent() {
   return {
@@ -34,19 +34,37 @@ type MlPipelineReportData = {
   aiConfidence: number;
   categorySource: string;
   needsReview: boolean;
+  detections: Array<{
+    label: string;
+    confidence: number;
+    box: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+  }>;
 };
 
 type MlPipelineLocation = {
-  ward?: { wardNo?: number; wardName?: string };
-  constituency?: { acName?: string };
+  ward?: {
+    wardNo?: number;
+    wardName?: string;
+  };
+  constituency?: {
+    acName?: string;
+  };
 };
 
 type MlPipelineMla = {
   name?: string;
+  party?: string;
 };
 
 export async function POST(req: NextRequest) {
   try {
+    // ----- Authentication -----
+
     const session = await requireServerSession();
 
     if (!session?.user?.id) {
@@ -57,13 +75,17 @@ export async function POST(req: NextRequest) {
     }
 
     const userId = session.user.id;
+
+    // ----- Rate Limiting -----
+
     const rateLimit = await checkRateLimit(userId);
 
     if (!rateLimit.allowed) {
       return new Response(
         JSON.stringify({
           error: "Rate limit exceeded",
-          message: "You can only upload 10 images per hour. Please try again later.",
+          message:
+            "You can only upload 10 images per hour. Please try again later.",
           resetAt: rateLimit.resetAt.toISOString(),
         }) + "\n",
         {
@@ -77,6 +99,8 @@ export async function POST(req: NextRequest) {
         }
       );
     }
+
+    // ----- Image Validation -----
 
     const formData = await req.formData();
     const imageFile = formData.get("image") as File | null;
@@ -98,7 +122,8 @@ export async function POST(req: NextRequest) {
     if (!allowedTypes.includes(imageFile.type)) {
       return new Response(
         JSON.stringify({
-          error: "Invalid file type. Only JPEG, PNG, and WebP images are allowed.",
+          error:
+            "Invalid file type. Only JPEG, PNG, and WebP images are allowed.",
         }) + "\n",
         { status: 400, headers: NDJSON_HEADERS }
       );
@@ -185,7 +210,7 @@ export async function POST(req: NextRequest) {
               mlaData = event.data.mla;
             }
 
-            // Stop on either a genuine rejection or a server failure.
+            // Record rejected analyses.
             if (event.status === "failed") {
               await recordPipelineRun(userId, false);
               pipelineRecorded = true;
@@ -220,7 +245,7 @@ export async function POST(req: NextRequest) {
             )
           );
 
-          let imageUrl: string | undefined;
+          let imageUrl: string | null = null;
           const uploadStart = Date.now();
 
           if (process.env.BLOB_READ_WRITE_TOKEN) {
@@ -270,107 +295,69 @@ export async function POST(req: NextRequest) {
             );
           }
 
-          // ----- Create Report -----
+          // ----- Save Draft -----
 
           controller.enqueue(
             encoder.encode(
               JSON.stringify({
                 step: "database",
                 status: "running",
-                message: "Publishing report...",
+                message: "Saving your report for review...",
               }) + "\n"
             )
           );
 
           const dbStart = Date.now();
-          const dbMla = await findMlaRecordByConstituency(
-            locationData?.constituency?.acName
+
+          const expiresAt = new Date(
+            Date.now() + DRAFT_EXPIRY_MINUTES * 60 * 1000
           );
 
-          const assignment = await assignReport({
-            category: reportData.category,
-            severity: reportData.severity,
-            latitude,
-            longitude,
-            constituencyName: locationData?.constituency?.acName ?? null,
+          // Preserve the complete original ML output and location.
+          // pipelineRunId is stored so publishing can update this
+          // same pipeline run rather than creating another one.
+          const draft = await prisma.$transaction(async (tx) => {
+            const pipelineRun = await tx.pipelineRun.create({
+              data: {
+                userId,
+                outcome: "DRAFT",
+                finalCategory: reportData!.category,
+                analysis: JSON.parse(
+                  JSON.stringify(reportData)
+                ) as Prisma.InputJsonValue,
+                detections: JSON.parse(
+                  JSON.stringify(reportData!.detections)
+                ) as Prisma.InputJsonValue,
+              },
+            });
+
+            const payload = {
+              reportData: JSON.parse(
+                JSON.stringify(reportData)
+              ),
+              locationData: JSON.parse(
+                JSON.stringify(locationData)
+              ),
+              mlaData: JSON.parse(
+                JSON.stringify(mlaData)
+              ),
+              latitude: latitude ?? null,
+              longitude: longitude ?? null,
+              locationSource: locationSource ?? null,
+              accuracyMeters: accuracyMeters ?? null,
+              pipelineRunId: pipelineRun.id,
+            } as Prisma.InputJsonObject;
+
+            return tx.mlReportDraft.create({
+              data: {
+                userId,
+                payload,
+                imageUrl,
+                expiresAt,
+              },
+            });
           });
 
-          const publishedAt = new Date();
-          const resolvedMlaName = dbMla?.name ?? mlaData?.name ?? null;
-
-          const report = await createMlReport({
-            data: {
-              title: reportData.title,
-              description: reportData.description,
-              category: reportData.category,
-              severity: reportData.severity,
-              tags: reportData.tags,
-
-              areaName: locationData?.ward?.wardName || "Unknown",
-              assignedMlaId: dbMla?.id ?? null,
-              constituencyName:
-                dbMla?.constituency ?? locationData?.constituency?.acName,
-              mlaName: resolvedMlaName,
-              assignedAuthorityId: assignment?.authority.id ?? null,
-              dueAt: assignment?.dueAt ?? null,
-              assignedWing: assignment?.wing ?? null,
-              assignedZone: assignment?.zone ?? null,
-              routingConfidence: assignment?.routingConfidence ?? null,
-              mlaInformedAt: resolvedMlaName ? publishedAt : null,
-              latitude,
-              longitude,
-              locationSource,
-              locationAccuracyM: accuracyMeters,
-
-              aiConfidence: reportData.aiConfidence,
-              categorySource: reportData.categorySource,
-              needsReview: reportData.needsReview,
-
-              createdById: userId,
-              reportSource: "WEB",
-
-              images: imageUrl
-                ? {
-                    create: [
-                      {
-                        url: imageUrl,
-                        isMain: true,
-                      },
-                    ],
-                  }
-                : undefined,
-            },
-            actorId: userId,
-            actorName: session.user.name || "Citizen",
-            pipelineCategory: reportData.category,
-            resolvedMlaName,
-          });
-
-          controller.enqueue(
-            encoder.encode(
-              JSON.stringify({
-                step: "assign",
-                status: "done",
-                message: "Department assigned",
-                detail: assignment?.authority.name ?? "No authority seeded",
-                ms: Date.now() - dbStart,
-              }) + "\n"
-            )
-          );
-
-          controller.enqueue(
-            encoder.encode(
-              JSON.stringify({
-                step: "mla",
-                status: "done",
-                message: "MLA informed",
-                detail: resolvedMlaName ?? "No MLA mapped",
-                ms: Date.now() - dbStart,
-              }) + "\n"
-            )
-          );
-
-          await recordPipelineRun(userId, true, report.id);
           pipelineRecorded = true;
 
           controller.enqueue(
@@ -378,16 +365,12 @@ export async function POST(req: NextRequest) {
               JSON.stringify({
                 step: "database",
                 status: "done",
-                message: "Report published",
-                detail: `Created report #${report.id}`,
+                message: "Draft saved successfully",
+                detail: "Review your report before publishing",
                 ms: Date.now() - dbStart,
               }) + "\n"
             )
           );
-
-          notifyOnReportCreatedAsync(report).catch((err) => {
-            console.error("Failed to send notification:", err);
-          });
 
           // ----- Final Success -----
 
@@ -396,26 +379,38 @@ export async function POST(req: NextRequest) {
               JSON.stringify({
                 step: "success",
                 status: "done",
-                message: "Report created successfully!",
+                message: "Analysis complete! Review your report.",
                 data: {
                   success: true,
-                  reportId: report.id,
-                  report: {
-                    id: report.id,
-                    title: report.title,
-                    description: report.description,
-                    category: report.category,
-                    severity: report.severity,
-                    areaName: report.areaName,
-                    constituencyName: report.constituencyName,
-                    mlaName: report.mlaName,
-                    wardName: locationData?.ward?.wardName,
-                    wardNo: locationData?.ward?.wardNo,
-                    aiConfidence: report.aiConfidence,
-                    needsReview: report.needsReview,
-                    imageUrl,
+                  draftId: draft.id,
+                  expiresAt: draft.expiresAt,
+                  draft: {
+                    title: reportData.title,
+                    description: reportData.description,
+                    category: reportData.category,
+                    severity: reportData.severity,
                     tags: reportData.tags,
-                    createdAt: report.createdAt,
+
+                    areaName:
+                      locationData?.ward?.wardName || "Unknown",
+                    wardName: locationData?.ward?.wardName ?? null,
+                    wardNo: locationData?.ward?.wardNo ?? null,
+                    constituencyName:
+                      locationData?.constituency?.acName ?? null,
+                    mlaName: mlaData?.name ?? null,
+                    mlaParty: mlaData?.party ?? null,
+
+                    latitude: latitude ?? null,
+                    longitude: longitude ?? null,
+                    locationSource: locationSource ?? null,
+                    locationAccuracyM: accuracyMeters ?? null,
+
+                    aiConfidence: reportData.aiConfidence,
+                    categorySource: reportData.categorySource,
+                    needsReview: reportData.needsReview,
+                    detections: reportData.detections,
+
+                    imageUrl,
                   },
                 },
               }) + "\n"
@@ -430,7 +425,10 @@ export async function POST(req: NextRequest) {
             try {
               await recordPipelineRun(userId, false);
             } catch (recordError) {
-              console.error("Failed to record pipeline failure:", recordError);
+              console.error(
+                "Failed to record pipeline failure:",
+                recordError
+              );
             }
           }
 

@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,20 +9,20 @@ datasource db {
 }
 
 model User {
-  id              String          @id @default(uuid())
-  name            String
-  email           String          @unique
-  passwordHash    String?
-  role            UserRole        @default(CITIZEN)
-  authorityCode   String?
+  id                String   @id @default(uuid())
+  name              String
+  email             String   @unique
+  passwordHash      String?
+  role              UserRole @default(CITIZEN)
+  authorityCode     String?
   authorityCodeHash String?
-  authorityBody   String?
-  photoUrl        String?
-  mlaId           String?
-  mla             Mla?           @relation(fields: [mlaId], references: [id])
-  civicPoints     Int             @default(0)
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  authorityBody     String?
+  photoUrl          String?
+  mlaId             String?
+  mla               Mla?     @relation(fields: [mlaId], references: [id])
+  civicPoints       Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   comments        Comment[]
   timelineEntries IssueTimeline[]
@@ -33,6 +32,7 @@ model User {
   upvotes         Upvote[]
   rewardHistory   CitizenReward[]
   earnedBadges    CitizenBadge[]
+  mlReportDrafts  MlReportDraft[]
 
   @@index([role])
 }
@@ -48,16 +48,16 @@ model Ward {
 }
 
 model Mla {
-  id            String      @id @default(uuid())
-  name          String
-  party         String?
-  photoUrl      String?
-  yearsInOffice Int?
-  constituency  String?
-  wardId        String?     @unique
-  ward          Ward?       @relation(fields: [wardId], references: [id])
-  mlaReviews    MlaReview[]
-  reports       Report[]
+  id             String      @id @default(uuid())
+  name           String
+  party          String?
+  photoUrl       String?
+  yearsInOffice  Int?
+  constituency   String?
+  wardId         String?     @unique
+  ward           Ward?       @relation(fields: [wardId], references: [id])
+  mlaReviews     MlaReview[]
+  reports        Report[]
   authorityUsers User[]
 }
 
@@ -104,15 +104,15 @@ model Report {
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
 
-  comments            Comment[]
-  timeline            IssueTimeline[]
-  pipelineRun         PipelineRun?
-  assignedAuthority   User?           @relation("ReportAuthority", fields: [assignedAuthorityId], references: [id])
-  assignedMla         Mla?            @relation(fields: [assignedMlaId], references: [id])
-  createdBy           User            @relation("ReportCreator", fields: [createdById], references: [id])
-  ward                Ward?           @relation(fields: [wardId], references: [id])
-  images              ReportImage[]
-  upvotes             Upvote[]
+  comments          Comment[]
+  timeline          IssueTimeline[]
+  pipelineRun       PipelineRun?
+  assignedAuthority User?           @relation("ReportAuthority", fields: [assignedAuthorityId], references: [id])
+  assignedMla       Mla?            @relation(fields: [assignedMlaId], references: [id])
+  createdBy         User            @relation("ReportCreator", fields: [createdById], references: [id])
+  ward              Ward?           @relation(fields: [wardId], references: [id])
+  images            ReportImage[]
+  upvotes           Upvote[]
 
   @@index([createdById])
   @@index([status])
@@ -229,6 +229,23 @@ model CitizenBadge {
   @@index([userId])
 }
 
+model MlReportDraft {
+  id                String              @id @default(uuid())
+  userId            String
+  payload           Json
+  imageUrl          String?
+  status            MlReportDraftStatus @default(DRAFT)
+  publishedReportId String?             @unique
+  expiresAt         DateTime
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([expiresAt])
+}
+
 enum UserRole {
   CITIZEN
   AUTHORITY
@@ -304,4 +321,10 @@ enum BadgeType {
   PROBLEM_SOLVER
   VERIFIED_CITIZEN
   CONSISTENT_CONTRIBUTOR
+}
+
+enum MlReportDraftStatus {
+  DRAFT
+  PUBLISHED
+  EXPIRED
 }
