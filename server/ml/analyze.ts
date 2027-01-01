@@ -84,7 +84,22 @@ export async function analyzeImageCombined(
       }
 
       const parsed = JSON.parse(content);
-      const validated = CombinedVisionSchema.parse(parsed);
+
+// Normalize AI-generated description to the schema limit.
+if (typeof parsed.description === 'string' && parsed.description.length > 400) {
+  const truncated = parsed.description.slice(0, 400);
+  const lastSpace = truncated.lastIndexOf(' ');
+
+  parsed.description = (
+    lastSpace > 300 ? truncated.slice(0, lastSpace) : truncated
+  ).trimEnd();
+
+  console.warn(
+    `[Combined Vision] Description truncated to ${parsed.description.length} characters`
+  );
+}
+
+const validated = CombinedVisionSchema.parse(parsed);
 
       if (!isValidCategory(validated.category)) {
         console.warn(`Invalid category: ${validated.category}, defaulting to OTHER`);

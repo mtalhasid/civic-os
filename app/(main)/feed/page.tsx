@@ -202,7 +202,7 @@ export default async function FeedPage({
                   status={r.status}
                   upvoteCount={r.upvoteCount}
                   commentCount={r._count.comments}
-                  imgSrc={main ? main.url : null}
+                  imgSrc={main?.url ?? r.citizenPhotoUrl ?? null}
                   isEscalated={daysOpen >= 30 && !["CONFIRMED_FIXED", "REJECTED"].includes(r.status)}
                   userUpvoted={upvotedIds.includes(r.id)}
                 />

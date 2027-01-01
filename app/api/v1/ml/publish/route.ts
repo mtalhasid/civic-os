@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import {
   Prisma,
@@ -11,7 +12,6 @@ import { assignReport } from "@/server/routing/assignReport";
 import { validateLocation } from "@/server/ml/location";
 import { findMlaRecordByConstituency } from "@/server/stats/mlaStats";
 import { notifyOnReportCreatedAsync } from "@/server/notifications/notifyOnReportCreated";
-import { isValidTelanganaConstituency } from "@/lib/locations/constituencies";
 
 type DraftPayload = {
   reportData: {
@@ -49,7 +49,10 @@ const CATEGORY_VALUES = Object.values(ReportCategory);
 const SEVERITY_VALUES = Object.values(Severity);
 
 function errorResponse(message: string, status: number) {
-  return NextResponse.json({ success: false, error: message }, { status });
+  return NextResponse.json(
+    { success: false, error: message },
+    { status },
+  );
 }
 
 function isValidCoordinate(lat: number, lng: number) {
@@ -84,7 +87,9 @@ export async function POST(req: NextRequest) {
     }
 
     const draftId =
-      typeof body.draftId === "string" ? body.draftId.trim() : "";
+      typeof body.draftId === "string"
+        ? body.draftId.trim()
+        : "";
 
     if (!draftId) {
       return errorResponse("Draft ID is required", 400);
@@ -103,7 +108,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (draft.status === "PUBLISHED") {
-      return errorResponse("This draft has already been published", 409);
+      return errorResponse(
+        "This draft has already been published",
+        409,
+      );
     }
 
     if (draft.status === "EXPIRED") {
@@ -119,7 +127,9 @@ export async function POST(req: NextRequest) {
           userId,
           status: "DRAFT",
         },
-        data: { status: "EXPIRED" },
+        data: {
+          status: "EXPIRED",
+        },
       });
 
       return errorResponse(
@@ -141,7 +151,9 @@ export async function POST(req: NextRequest) {
 
     // 4. Validate citizen-edited fields
     const title =
-      typeof body.title === "string" ? body.title.trim() : "";
+      typeof body.title === "string"
+        ? body.title.trim()
+        : "";
 
     const description =
       typeof body.description === "string"
@@ -177,10 +189,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // The area must exactly match an entry in the shared JSON allowlist.
-    if (!isValidTelanganaConstituency(areaName)) {
+    // Citizens can enter their own locality or area name.
+    // Constituency and authority routing are determined separately
+    // using validated coordinates whenever available.
+    if (!areaName || areaName.length > 150) {
       return errorResponse(
-        "Please select a valid Telangana constituency.",
+        "Area or location name is required and must be under 150 characters.",
         400,
       );
     }
@@ -210,7 +224,9 @@ export async function POST(req: NextRequest) {
       }
 
       tags = [
-        ...new Set(body.tags.map((tag: string) => tag.trim())),
+        ...new Set(
+          body.tags.map((tag: string) => tag.trim()),
+        ),
       ];
     }
 
@@ -291,8 +307,10 @@ export async function POST(req: NextRequest) {
         ? payload.locationData?.constituency?.acName ?? null
         : null);
 
-    // 6. Recalculate MLA and authority using final values
-    const mla = await findMlaRecordByConstituency(constituencyName);
+    // 6. Recalculate MLA and authority using final coordinates
+    const mla = await findMlaRecordByConstituency(
+      constituencyName,
+    );
 
     const assignment = await assignReport({
       category,
@@ -314,8 +332,12 @@ export async function POST(req: NextRequest) {
 
     const ward = wardName
       ? await prisma.ward.findUnique({
-          where: { name: wardName },
-          select: { id: true },
+          where: {
+            name: wardName,
+          },
+          select: {
+            id: true,
+          },
         })
       : null;
 
@@ -323,132 +345,158 @@ export async function POST(req: NextRequest) {
 
     // 7. Atomically claim the draft and publish
     const result = await prisma.$transaction(
-  async (tx) => {
-      const claimed = await tx.mlReportDraft.updateMany({
-        where: {
-          id: draft.id,
-          userId,
-          status: "DRAFT",
-          expiresAt: { gt: new Date() },
-        },
-        data: {
-          status: "PUBLISHED",
-        },
-      });
-
-      if (claimed.count !== 1) {
-        throw new Error("DRAFT_ALREADY_CLAIMED");
-      }
-
-      const report = await tx.report.create({
-        data: {
-          title,
-          description,
-          category: category as ReportCategory,
-          severity: severity as Severity,
-          tags,
-
-          areaName,
-          latitude,
-          longitude,
-          wardId: ward?.id ?? null,
-
-          assignedMlaId: mla?.id ?? null,
-          mlaName: mla?.name ?? null,
-          constituencyName: mla?.constituency ?? constituencyName,
-
-          assignedAuthorityId: assignment?.authority.id ?? null,
-          dueAt: assignment?.dueAt ?? null,
-          assignedWing: assignment?.wing ?? null,
-          assignedZone: assignment?.zone ?? null,
-          routingConfidence: assignment?.routingConfidence ?? null,
-
-          createdById: userId,
-          reportSource: "WEB",
-          citizenPhotoUrl: draft.imageUrl,
-
-          // Trusted ML metadata comes only from the saved draft.
-          aiConfidence: original.aiConfidence,
-          categorySource: original.categorySource,
-          needsReview: original.needsReview,
-
-          locationSource,
-          locationAccuracyM,
-
-          mapAreaText: areaName,
-          locationText:
-            typeof body.locationText === "string"
-              ? body.locationText.trim().slice(0, 300)
-              : null,
-
-          status: "REPORTED",
-        },
-        include: {
-          createdBy: {
-            select: { id: true, name: true, role: true },
+      async (tx) => {
+        const claimed = await tx.mlReportDraft.updateMany({
+          where: {
+            id: draft.id,
+            userId,
+            status: "DRAFT",
+            expiresAt: {
+              gt: new Date(),
+            },
           },
-          images: true,
-        },
-      });
+          data: {
+            status: "PUBLISHED",
+          },
+        });
 
-      await tx.issueTimeline.create({
-        data: {
-          issueId: report.id,
-          actorId: userId,
-          actorName,
-          actorRole: "CITIZEN",
-          action: "REPORTED",
-          note: `Reported via ML pipeline: ${original.category}`,
-        },
-      });
+        if (claimed.count !== 1) {
+          throw new Error("DRAFT_ALREADY_CLAIMED");
+        }
 
-      if (mla?.name) {
+        const report = await tx.report.create({
+          data: {
+            title,
+            description,
+            category: category as ReportCategory,
+            severity: severity as Severity,
+            tags,
+
+            areaName,
+            latitude,
+            longitude,
+            wardId: ward?.id ?? null,
+
+            assignedMlaId: mla?.id ?? null,
+            mlaName: mla?.name ?? null,
+            constituencyName:
+              mla?.constituency ?? constituencyName,
+
+            assignedAuthorityId:
+              assignment?.authority.id ?? null,
+            dueAt: assignment?.dueAt ?? null,
+            assignedWing: assignment?.wing ?? null,
+            assignedZone: assignment?.zone ?? null,
+            routingConfidence:
+              assignment?.routingConfidence ?? null,
+
+            createdById: userId,
+            reportSource: "WEB",
+            citizenPhotoUrl: draft.imageUrl,
+
+            // Save the image in the ReportImage relation too.
+            // Report cards and detail pages can read report.images.
+            images: draft.imageUrl
+              ? {
+                  create: [
+                    {
+                      url: draft.imageUrl,
+                      isMain: true,
+                    },
+                  ],
+                }
+              : undefined,
+
+            // Trusted ML metadata comes only from the saved draft.
+            aiConfidence: original.aiConfidence,
+            categorySource: original.categorySource,
+            needsReview: original.needsReview,
+
+            locationSource,
+            locationAccuracyM,
+
+            mapAreaText: areaName,
+            locationText:
+              typeof body.locationText === "string"
+                ? body.locationText.trim().slice(0, 300)
+                : null,
+
+            status: "REPORTED",
+          },
+          include: {
+            createdBy: {
+              select: {
+                id: true,
+                name: true,
+                role: true,
+              },
+            },
+            images: true,
+          },
+        });
+
         await tx.issueTimeline.create({
           data: {
             issueId: report.id,
-            actorId: null,
-            actorName: "CivicOS",
-            actorRole: "SYSTEM",
-            action: "MLA_INFORMED",
-            note: `MLA ${mla.name} informed${
-              constituencyName ? ` for ${constituencyName}` : ""
-            }.`,
+            actorId: userId,
+            actorName,
+            actorRole: "CITIZEN",
+            action: "REPORTED",
+            note: `Reported via ML pipeline: ${original.category}`,
           },
         });
-      }
 
-      // Update the original PipelineRun rather than creating another.
-      const pipelineUpdate = await tx.pipelineRun.updateMany({
-        where: {
-          id: payload.pipelineRunId,
-          userId,
-          outcome: "DRAFT",
-        },
-        data: {
-          outcome: "ACCEPTED",
-          reportId: report.id,
-          finalCategory: category as ReportCategory,
-        },
-      });
+        if (mla?.name) {
+          await tx.issueTimeline.create({
+            data: {
+              issueId: report.id,
+              actorId: null,
+              actorName: "CivicOS",
+              actorRole: "SYSTEM",
+              action: "MLA_INFORMED",
+              note: `MLA ${mla.name} informed${
+                constituencyName
+                  ? ` for ${constituencyName}`
+                  : ""
+              }.`,
+            },
+          });
+        }
 
-      if (pipelineUpdate.count !== 1) {
-        throw new Error("PIPELINE_RUN_NOT_FOUND");
-      }
+        // Update the original PipelineRun rather than creating another.
+        const pipelineUpdate = await tx.pipelineRun.updateMany({
+          where: {
+            id: payload.pipelineRunId,
+            userId,
+            outcome: "DRAFT",
+          },
+          data: {
+            outcome: "ACCEPTED",
+            reportId: report.id,
+            finalCategory: category as ReportCategory,
+          },
+        });
 
-      await tx.mlReportDraft.update({
-        where: { id: draft.id },
-        data: {
-          publishedReportId: report.id,
-        },
-      });
+        if (pipelineUpdate.count !== 1) {
+          throw new Error("PIPELINE_RUN_NOT_FOUND");
+        }
 
-      return report;
-  },
-  {
-    maxWait: 10000,
-    timeout: 20000,
-  },
-);
+        await tx.mlReportDraft.update({
+          where: {
+            id: draft.id,
+          },
+          data: {
+            publishedReportId: report.id,
+          },
+        });
+
+        return report;
+      },
+      {
+        maxWait: 10000,
+        timeout: 20000,
+      },
+    );
 
     // 8. Notify only after the transaction commits.
     await notifyOnReportCreatedAsync({
@@ -478,7 +526,10 @@ export async function POST(req: NextRequest) {
       }
 
       if (error.message === "PIPELINE_RUN_NOT_FOUND") {
-        console.error("[ML Publish] Pipeline run not found");
+        console.error(
+          "[ML Publish] Pipeline run not found",
+        );
+
         return errorResponse(
           "Unable to publish this draft. Please contact support.",
           409,
@@ -488,6 +539,9 @@ export async function POST(req: NextRequest) {
 
     console.error("[ML Publish] Error:", error);
 
-    return errorResponse("Failed to publish report", 500);
+    return errorResponse(
+      "Failed to publish report",
+      500,
+    );
   }
 }

@@ -117,12 +117,15 @@ export default async function LeaderboardPage({
     prisma.report.groupBy({ by: ["category"], _count: { id: true } }),
   ]);
 
-  const categoryData = byCategory
-    .map((c) => ({
-      name: c.category.replace(/_/g, " "),
-      count: c._count.id,
-    }))
-    .sort((a, b) => b.count - a.count);
+  const categoryData: { name: string; count: number }[] = byCategory
+  .map((c: { category: string; _count: { id: number } }) => ({
+    name: c.category.replace(/_/g, " "),
+    count: c._count.id,
+  }))
+  .sort(
+    (a: { name: string; count: number }, b: { name: string; count: number }) =>
+      b.count - a.count
+  );
 
   const sortedMlas = sortMlas(mlaRows, sortKey);
   const combined = [...sortedMlas.filter((r) => r.ranked), ...sortedMlas.filter((r) => !r.ranked)];

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -21,7 +22,7 @@ import { useSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { uploadMlImage } from "@/lib/api/client";
-import { TELANGANA_CONSTITUENCIES } from "@/lib/locations/constituencies";
+import { GHMC_AREAS } from "@/lib/locations/constituencies";
 
 const ClientMap = dynamic(
   () => import("@/app/_components/maps/ClientMap"),
@@ -113,6 +114,9 @@ export default function MLUploadPage() {
   const [result, setResult] = useState<any>(null);
   const [review, setReview] = useState<ReviewForm>(INITIAL_REVIEW);
 
+  const [areaSearch, setAreaSearch] = useState("");
+  const [showAreaSuggestions, setShowAreaSuggestions] = useState(false);
+
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [mapSelection, setMapSelection] =
     useState<MapLocation | null>(null);
@@ -130,6 +134,12 @@ export default function MLUploadPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const startTimeRef = useRef<number>(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const filteredAreas = GHMC_AREAS
+    .filter((area) =>
+      area.toLowerCase().includes(areaSearch.trim().toLowerCase()),
+    )
+    .slice(0, 12);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -207,6 +217,8 @@ export default function MLUploadPage() {
     setImage(file);
     setResult(null);
     setReview({ ...INITIAL_REVIEW });
+    setAreaSearch("");
+    setShowAreaSuggestions(false);
     setPublishError(null);
     setError(null);
     setErrorType("server");
@@ -371,7 +383,7 @@ export default function MLUploadPage() {
       severity: draft.severity ?? "MEDIUM",
       tags: Array.isArray(draft.tags) ? draft.tags.join(", ") : "",
 
-      // The citizen must explicitly choose an area from the dropdown.
+      // The citizen must explicitly select a GHMC area.
       areaName: "",
 
       latitude: draft.latitude != null ? String(draft.latitude) : "",
@@ -381,6 +393,8 @@ export default function MLUploadPage() {
       locationText: draft.locationText ?? "",
     });
 
+    setAreaSearch("");
+    setShowAreaSuggestions(false);
     setPublishError(null);
     setShowDetails(false);
     setShowLocationPicker(false);
@@ -415,6 +429,8 @@ export default function MLUploadPage() {
     setErrorType("server");
     setResult(null);
     setReview({ ...INITIAL_REVIEW });
+    setAreaSearch("");
+    setShowAreaSuggestions(false);
     setPublishError(null);
     setElapsedTime(0);
 
@@ -549,9 +565,9 @@ export default function MLUploadPage() {
       return;
     }
 
-    if (!TELANGANA_CONSTITUENCIES.includes(areaName)) {
+    if (!GHMC_AREAS.includes(areaName)) {
       setPublishError(
-        "Please select a valid area or constituency from the dropdown.",
+        "Please select a valid GHMC area from the suggestions.",
       );
       return;
     }
@@ -772,6 +788,8 @@ export default function MLUploadPage() {
                       setError(null);
                       setResult(null);
                       setReview({ ...INITIAL_REVIEW });
+                      setAreaSearch("");
+                      setShowAreaSuggestions(false);
                       setPublishError(null);
                     }}
                     className="rounded-lg bg-[var(--bg)] px-4 py-2 text-xs font-bold text-[var(--text-muted)] transition-colors hover:text-[var(--text-heading)]"
@@ -1008,7 +1026,7 @@ export default function MLUploadPage() {
                 </div>
               </div>
 
-              {/* Area / Location Name Dropdown */}
+              {/* Searchable GHMC Area Autocomplete */}
               <div>
                 <label
                   htmlFor="areaName"
@@ -1017,33 +1035,156 @@ export default function MLUploadPage() {
                   Area / Location Name *
                 </label>
 
-                <select
-                  id="areaName"
-                  value={review.areaName}
-                  required
-                  onChange={(e) => {
-                    setReview((prev) => ({
-                      ...prev,
-                      areaName: e.target.value,
-                    }));
-                    setPublishError(null);
-                  }}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--text-heading)] outline-none focus:border-[var(--primary)]"
-                >
-                  <option value="">
-                    Select your area / constituency
-                  </option>
+                <div className="relative">
+                  <div className="relative">
+                    <MapPin
+                      size={18}
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                    />
 
-                  {TELANGANA_CONSTITUENCIES.map((constituency) => (
-                    <option key={constituency} value={constituency}>
-                      {constituency}
-                    </option>
-                  ))}
-                </select>
+                    <input
+                      id="areaName"
+                      type="text"
+                      value={areaSearch}
+                      autoComplete="off"
+                      required
+                      aria-autocomplete="list"
+                      aria-expanded={
+                        showAreaSuggestions && areaSearch.trim().length > 0
+                      }
+                      aria-controls="ghmc-area-suggestions"
+                      onFocus={() => setShowAreaSuggestions(true)}
+                      onChange={(e) => {
+                        const value = e.target.value;
 
-                <p className="mt-2 text-xs text-[var(--text-muted)]">
-                  Select the constituency where the civic issue is located.
-                </p>
+                        setAreaSearch(value);
+                        setShowAreaSuggestions(true);
+
+                        // Typing invalidates the previous selection.
+                        setReview((prev) => ({
+                          ...prev,
+                          areaName: "",
+                        }));
+
+                        setPublishError(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          setShowAreaSuggestions(false);
+                        }
+
+                        if (
+                          e.key === "Enter" &&
+                          showAreaSuggestions &&
+                          filteredAreas.length > 0
+                        ) {
+                          e.preventDefault();
+
+                          const selectedArea = filteredAreas[0];
+
+                          setAreaSearch(selectedArea);
+                          setReview((prev) => ({
+                            ...prev,
+                            areaName: selectedArea,
+                          }));
+
+                          setShowAreaSuggestions(false);
+                          setPublishError(null);
+                        }
+                      }}
+                      placeholder="Search area (e.g. Mehdipatnam)"
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] py-3 pl-11 pr-11 text-sm text-[var(--text-heading)] outline-none transition-colors focus:border-[var(--primary)]"
+                    />
+
+                    {areaSearch && (
+                      <button
+                        type="button"
+                        aria-label="Clear area search"
+                        onClick={() => {
+                          setAreaSearch("");
+                          setReview((prev) => ({
+                            ...prev,
+                            areaName: "",
+                          }));
+                          setShowAreaSuggestions(true);
+                          setPublishError(null);
+                        }}
+                        className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--border)]"
+                      >
+                        <X size={15} />
+                      </button>
+                    )}
+                  </div>
+
+                  {showAreaSuggestions && areaSearch.trim().length > 0 && (
+                    <div
+                      id="ghmc-area-suggestions"
+                      role="listbox"
+                      className="absolute z-30 mt-2 max-h-64 w-full overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 shadow-xl"
+                    >
+                      {filteredAreas.length > 0 ? (
+                        filteredAreas.map((area) => (
+                          <button
+                            key={area}
+                            type="button"
+                            role="option"
+                            aria-selected={review.areaName === area}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              setAreaSearch(area);
+                              setReview((prev) => ({
+                                ...prev,
+                                areaName: area,
+                              }));
+                              setShowAreaSuggestions(false);
+                              setPublishError(null);
+                            }}
+                            className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm transition-colors hover:bg-[var(--primary-light)] ${
+                              review.areaName === area
+                                ? "bg-[var(--primary-light)] font-semibold text-[var(--primary)]"
+                                : "text-[var(--text-heading)]"
+                            }`}
+                          >
+                            <MapPin
+                              size={15}
+                              className="shrink-0 text-[var(--primary)]"
+                            />
+                            <span className="flex-1">{area}</span>
+                            {review.areaName === area && (
+                              <CheckCircle2
+                                size={16}
+                                className="shrink-0 text-[var(--primary)]"
+                              />
+                            )}
+                          </button>
+                        ))
+                      ) : (
+                        <p className="px-3 py-4 text-center text-sm text-[var(--text-muted)]">
+                          No matching GHMC areas found.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-2 flex items-start gap-2">
+                  {review.areaName ? (
+                    <>
+                      <CheckCircle2
+                        size={14}
+                        className="mt-0.5 shrink-0 text-emerald-600"
+                      />
+                      <p className="text-xs font-medium text-emerald-700">
+                        Selected area: {review.areaName}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Start typing to search Hyderabad and GHMC areas, then
+                      select a suggestion.
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Additional Location Details */}
@@ -1388,6 +1529,8 @@ export default function MLUploadPage() {
                   setSteps([]);
                   setResult(null);
                   setReview({ ...INITIAL_REVIEW });
+                  setAreaSearch("");
+                  setShowAreaSuggestions(false);
                   setPublishError(null);
                 }}
                 className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-bold text-[var(--text-heading)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
